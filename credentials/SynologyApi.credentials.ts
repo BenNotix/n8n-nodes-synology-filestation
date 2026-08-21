@@ -1,4 +1,4 @@
-import type { ICredentialType, Icon, INodeProperties } from 'n8n-workflow';
+import type { ICredentialTestRequest, ICredentialType, Icon, INodeProperties } from 'n8n-workflow';
 
 export class SynologyApi implements ICredentialType {
 	name = 'synologyApi';
@@ -86,7 +86,35 @@ export class SynologyApi implements ICredentialType {
 		},
 	];
 
-	// The credential is verified by the programmatic `synologyApiTest` function
-	// of the Synology File Station node (a declarative test cannot distinguish
-	// a DSM login response from an arbitrary 200 response of a non-DSM server).
+	// A real DSM login: the NAS answers HTTP 200 with success:false on bad
+	// credentials, which the rule below turns into a failed test. Note the
+	// test request cannot send the Custom Headers, so behind an auth proxy
+	// (e.g. Cloudflare Access) the Test button may fail while the nodes work.
+	test: ICredentialTestRequest = {
+		request: {
+			baseURL: '={{$credentials.baseUrl}}',
+			url: '/webapi/auth.cgi',
+			qs: {
+				api: 'SYNO.API.Auth',
+				version: 3,
+				method: 'login',
+				account: '={{$credentials.username}}',
+				passwd: '={{$credentials.password}}',
+				session: 'FileStation',
+				format: 'sid',
+			},
+			skipSslCertificateValidation: '={{$credentials.ignoreSslIssues}}',
+		},
+		rules: [
+			{
+				type: 'responseSuccessBody',
+				properties: {
+					key: 'success',
+					value: false,
+					message:
+						'Login failed — check the base URL, username and password, and make sure the account is enabled and has no 2-factor authentication',
+				},
+			},
+		],
+	};
 }

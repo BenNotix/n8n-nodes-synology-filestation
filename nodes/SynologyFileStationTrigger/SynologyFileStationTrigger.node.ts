@@ -1,8 +1,5 @@
 import type {
-	ICredentialsDecrypted,
-	ICredentialTestFunctions,
 	IDataObject,
-	INodeCredentialTestResult,
 	INodeExecutionData,
 	INodeType,
 	INodeTypeDescription,
@@ -16,7 +13,6 @@ import {
 	runSynologySearch,
 	synologyLogin,
 	synologyLogout,
-	testSynologyCredential,
 } from '../SynologyFileStation/GenericFunctions';
 
 /**
@@ -122,7 +118,6 @@ export class SynologyFileStationTrigger implements INodeType {
 			{
 				name: 'synologyApi',
 				required: true,
-				testedBy: 'synologyApiTest',
 			},
 		],
 		properties: [
@@ -213,17 +208,6 @@ export class SynologyFileStationTrigger implements INodeType {
 				],
 			},
 		],
-	};
-
-	methods = {
-		credentialTest: {
-			async synologyApiTest(
-				this: ICredentialTestFunctions,
-				credential: ICredentialsDecrypted,
-			): Promise<INodeCredentialTestResult> {
-				return await testSynologyCredential.call(this, credential);
-			},
-		},
 	};
 
 	async poll(this: IPollFunctions): Promise<INodeExecutionData[][] | null> {

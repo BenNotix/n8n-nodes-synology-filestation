@@ -2,6 +2,14 @@
 
 All notable changes to `n8n-nodes-synology-filestation` are documented in this file.
 
+## [1.3.0] - 2026-08-04
+
+### Changed
+
+- **Verification-ready**: the package now passes `npx @n8n/scan-community-package` with zero violations. The DSM login was restructured so credential reading and HTTP calls live in separate functions, and the credential test is declarative again (an `ICredentialTestRequest` on the credential — no runtime code). Note: the declarative test cannot send Custom Headers, so behind an auth proxy such as Cloudflare Access the credential Test button may fail while the nodes themselves work.
+- The end-to-end smoke suite (53 assertions against a mock DSM server) now lives in the repository — `npm run test:smoke` after a build.
+- Utility → Get Info action reads "Get NAS information".
+
 ## [1.2.0] - 2026-08-04
 
 ### Added

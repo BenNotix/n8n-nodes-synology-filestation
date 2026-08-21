@@ -192,6 +192,16 @@ Copy, Move, Delete, Compress and Extract are **non-blocking** on the NAS (`start
 - [DSM Login Web API guide](https://kb.synology.com/en-global/DG/DSM_Login_Web_API_Guide)
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/community-nodes/)
 
+## Development
+
+```bash
+git clone https://github.com/BenNotix/n8n-nodes-synology-filestation.git
+cd n8n-nodes-synology-filestation
+npm ci
+npm run build && npm run lint
+npm run test:smoke   # 53 end-to-end assertions against a mock DSM server
+```
+
 ## Version history
 
 See [CHANGELOG.md](CHANGELOG.md) for the release history.

@@ -69,6 +69,8 @@ curl -s "https://nas-api.example.com/webapi/query.cgi?api=SYNO.API.Info&version=
 
 You should get `{"data":{...},"success":true}` — and a `403` without the two headers, proving Access is doing its job.
 
+> Note: the credential **Test** button cannot send Custom Headers, so it may fail with a 403 behind Access even when everything is configured correctly — the nodes themselves do send the headers. Use the `curl` check above to validate the setup.
+
 ### Cloudflare limits to know
 
 - **Uploads are capped at ~100 MB per request** on the free plan (Cloudflare request-body limit). Downloads stream and are not affected. For bigger uploads, keep a VPN/local path or upgrade the plan.

@@ -24,9 +24,7 @@ export const utilityOperations: INodeProperties[] = [
 				name: 'Get Info',
 				value: 'getInfo',
 				description: 'Get File Station information (hostname, capabilities)',
-				// "File Station" is the product name — sentence case would misspell it
-				// eslint-disable-next-line n8n-nodes-base/node-param-operation-option-action-miscased
-				action: 'Get File Station info',
+				action: 'Get NAS information',
 			},
 			{
 				name: 'Get MD5',

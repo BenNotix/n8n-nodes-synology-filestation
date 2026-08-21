@@ -1,9 +1,6 @@
 import type {
-	ICredentialsDecrypted,
-	ICredentialTestFunctions,
 	IDataObject,
 	IExecuteFunctions,
-	INodeCredentialTestResult,
 	INodeExecutionData,
 	INodeType,
 	INodeTypeDescription,
@@ -16,7 +13,6 @@ import {
 	synologyApiRequest,
 	synologyLogin,
 	synologyLogout,
-	testSynologyCredential,
 	toEpochSeconds,
 } from '../SynologyFileStation/GenericFunctions';
 import { connectionFields, connectionOperations } from './descriptions/ConnectionDescription';
@@ -71,7 +67,6 @@ export class SynologyCloudSync implements INodeType {
 			{
 				name: 'synologyApi',
 				required: true,
-				testedBy: 'synologyApiTest',
 			},
 		],
 		properties: [
@@ -114,17 +109,6 @@ export class SynologyCloudSync implements INodeType {
 			...taskOperations,
 			...taskFields,
 		],
-	};
-
-	methods = {
-		credentialTest: {
-			async synologyApiTest(
-				this: ICredentialTestFunctions,
-				credential: ICredentialsDecrypted,
-			): Promise<INodeCredentialTestResult> {
-				return await testSynologyCredential.call(this, credential);
-			},
-		},
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
