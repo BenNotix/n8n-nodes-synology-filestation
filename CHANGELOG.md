@@ -2,6 +2,12 @@
 
 All notable changes to `n8n-nodes-synology-filestation` are documented in this file.
 
+## [1.3.1] - 2026-08-04
+
+### Fixed
+
+- The credential **Test** button sends the **Custom Headers** again, so it works behind an auth proxy such as Cloudflare Access. The headers are injected through a declarative expression on the test request — no runtime code, the package still passes `@n8n/scan-community-package` with zero violations. (Regression introduced in 1.3.0 when the programmatic credential test was replaced by the declarative one.)
+
 ## [1.3.0] - 2026-08-04
 
 ### Changed

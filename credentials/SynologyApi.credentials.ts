@@ -87,9 +87,9 @@ export class SynologyApi implements ICredentialType {
 	];
 
 	// A real DSM login: the NAS answers HTTP 200 with success:false on bad
-	// credentials, which the rule below turns into a failed test. Note the
-	// test request cannot send the Custom Headers, so behind an auth proxy
-	// (e.g. Cloudflare Access) the Test button may fail while the nodes work.
+	// credentials, which the rule below turns into a failed test. The headers
+	// expression rebuilds the Custom Headers map so the test also works behind
+	// an auth proxy such as Cloudflare Access.
 	test: ICredentialTestRequest = {
 		request: {
 			baseURL: '={{$credentials.baseUrl}}',
@@ -103,6 +103,11 @@ export class SynologyApi implements ICredentialType {
 				session: 'FileStation',
 				format: 'sid',
 			},
+			headers:
+				'={{ Object.fromEntries((($credentials.customHeaders || {}).header || []).filter((h) => h.name).map((h) => [h.name, h.value])) }}' as unknown as Record<
+					string,
+					string
+				>,
 			skipSslCertificateValidation: '={{$credentials.ignoreSslIssues}}',
 		},
 		rules: [

@@ -69,7 +69,7 @@ curl -s "https://nas-api.example.com/webapi/query.cgi?api=SYNO.API.Info&version=
 
 You should get `{"data":{...},"success":true}` — and a `403` without the two headers, proving Access is doing its job.
 
-> Note: the credential **Test** button cannot send Custom Headers, so it may fail with a 403 behind Access even when everything is configured correctly — the nodes themselves do send the headers. Use the `curl` check above to validate the setup.
+> Note: since v1.3.1 the credential **Test** button sends the Custom Headers too. On 1.3.0 it could not, and failed with a 403 behind Access even when everything was configured correctly — if you see that, update the package; the nodes themselves always send the headers.
 
 ### Cloudflare limits to know
 
