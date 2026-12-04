@@ -13,7 +13,7 @@ export class SynologyApi implements ICredentialType {
 	properties: INodeProperties[] = [
 		{
 			displayName:
-				'Use a dedicated DSM account with access limited to the shared folders you need. Accounts protected by 2-factor authentication are not supported — the DSM Web API needs a plain account + password login.',
+				'Use a dedicated DSM account with access limited to the shared folders you need. Accounts protected by 2-factor authentication are not supported: the DSM Web API needs a plain account + password login.',
 			name: 'notice',
 			type: 'notice',
 			default: '',
@@ -24,9 +24,9 @@ export class SynologyApi implements ICredentialType {
 			type: 'string',
 			required: true,
 			default: '',
-			placeholder: 'https://your-nas.example.com:5001',
+			placeholder: 'e.g. https://nas.example.com:5001',
 			description:
-				'Address of your Synology DSM, including protocol and port (by default 5000 for HTTP, 5001 for HTTPS). QuickConnect URLs are not supported — use a direct address or a DDNS hostname.',
+				'Address of your Synology DSM, including protocol and port (by default 5000 for HTTP, 5001 for HTTPS). QuickConnect URLs are not supported. Use a direct address or a DDNS hostname.',
 		},
 		{
 			displayName: 'Username',
@@ -50,7 +50,7 @@ export class SynologyApi implements ICredentialType {
 			type: 'boolean',
 			default: false,
 			description:
-				'Whether to connect even if SSL certificate validation fails — common when DSM uses its default self-signed certificate',
+				'Whether to connect even if SSL certificate validation fails, which is common when DSM uses its default self-signed certificate',
 		},
 		{
 			displayName: 'Custom Headers',
@@ -60,7 +60,7 @@ export class SynologyApi implements ICredentialType {
 			default: {},
 			placeholder: 'Add Header',
 			description:
-				'Extra HTTP headers sent with every request to the NAS — e.g. the CF-Access-Client-Id and CF-Access-Client-Secret service-token headers when DSM is exposed through a Cloudflare Tunnel protected by Cloudflare Access',
+				'Extra HTTP headers sent with every request to the NAS, e.g. the CF-Access-Client-Id and CF-Access-Client-Secret service-token headers when DSM is exposed through a Cloudflare Tunnel protected by Cloudflare Access',
 			options: [
 				{
 					displayName: 'Header',
@@ -71,7 +71,7 @@ export class SynologyApi implements ICredentialType {
 							name: 'name',
 							type: 'string',
 							default: '',
-							placeholder: 'CF-Access-Client-Id',
+							placeholder: 'e.g. CF-Access-Client-Id',
 						},
 						{
 							displayName: 'Value',
@@ -117,7 +117,7 @@ export class SynologyApi implements ICredentialType {
 					key: 'success',
 					value: false,
 					message:
-						'Login failed — check the base URL, username and password, and make sure the account is enabled and has no 2-factor authentication',
+						'Login failed. Check the base URL, username and password, and make sure the account is enabled and has no 2-factor authentication',
 				},
 			},
 		],

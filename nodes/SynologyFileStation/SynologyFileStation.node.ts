@@ -115,6 +115,20 @@ export class SynologyFileStation implements INodeType {
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
 		usableAsTool: true,
+		builderHint: {
+			searchHint:
+				'Manages files on a Synology NAS through the DSM File Station API: upload, download, copy, move, rename, delete, search, share links, archives and checksums. Paths start with a shared folder name, e.g. /photo/report.pdf. Folder > List Shares lists the shared folders.',
+			relatedNodes: [
+				{
+					nodeType: 'n8n-nodes-synology-filestation.synologyFileStationTrigger',
+					relationHint: 'Starts a workflow when files are created or updated in a NAS folder',
+				},
+				{
+					nodeType: 'n8n-nodes-synology-filestation.synologyCloudSync',
+					relationHint: 'Pauses, resumes or monitors the Cloud Sync connections of the same NAS',
+				},
+			],
+		},
 		credentials: [
 			{
 				name: 'synologyApi',
@@ -136,7 +150,8 @@ export class SynologyFileStation implements INodeType {
 					{
 						name: 'Background Task',
 						value: 'backgroundTask',
-						description: 'Track the long-running copy/move/delete/compress/extract tasks of the NAS',
+						description:
+							'Track the long-running copy/move/delete/compress/extract tasks of the NAS',
 					},
 					{
 						name: 'Favorite',
@@ -146,7 +161,8 @@ export class SynologyFileStation implements INodeType {
 					{
 						name: 'File',
 						value: 'file',
-						description: 'Upload, download, copy, move, rename or delete files, or check whether they exist',
+						description:
+							'Upload, download, copy, move, rename or delete files, or check whether they exist',
 					},
 					{
 						name: 'Folder',
@@ -272,7 +288,7 @@ export class SynologyFileStation implements INodeType {
 									i,
 									params,
 								);
-								responseData = { success: true, path, ...status };
+								responseData = { deleted: true, success: true, path, ...status };
 							}
 						} else if (operation === 'download') {
 							const path = getPath('path', i);
@@ -449,7 +465,7 @@ export class SynologyFileStation implements INodeType {
 									i,
 									params,
 								);
-								responseData = { success: true, path, ...status };
+								responseData = { deleted: true, success: true, path, ...status };
 							}
 						} else if (operation === 'getAll') {
 							const folderPath = getPath('folderPath', i);
@@ -491,6 +507,25 @@ export class SynologyFileStation implements INodeType {
 								params,
 							);
 							responseData = (data.shares as IDataObject[]) ?? [];
+						} else if (operation === 'listMountPoints') {
+							const type = this.getNodeParameter('mountType', i) as string;
+							const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
+							const options = this.getNodeParameter('options', i, {}) as IDataObject;
+							const params: IDataObject = {
+								type,
+								limit: returnAll ? 0 : (this.getNodeParameter('limit', i, 50) as number),
+							};
+							addIfSet(params, 'sort_by', options.sortBy);
+							addIfSet(params, 'sort_direction', options.sortDirection);
+							addIfSet(params, 'additional', options.additional);
+							const data = await synologyApiRequest.call(
+								this,
+								session,
+								'SYNO.FileStation.VirtualFolder',
+								'list',
+								params,
+							);
+							responseData = (data.folders as IDataObject[]) ?? [];
 						}
 					} else if (resource === 'share') {
 						if (operation === 'clearInvalid') {
@@ -533,7 +568,7 @@ export class SynologyFileStation implements INodeType {
 							await synologyApiRequest.call(this, session, 'SYNO.FileStation.Sharing', 'delete', {
 								id,
 							});
-							responseData = { success: true, id };
+							responseData = { deleted: true, success: true, id };
 						} else if (operation === 'get') {
 							const id = this.getNodeParameter('id', i) as string;
 							responseData = await synologyApiRequest.call(
@@ -700,6 +735,7 @@ export class SynologyFileStation implements INodeType {
 								create_subfolder: options.createSubfolder === true,
 							};
 							addIfSet(params, 'password', options.password);
+							addIfSet(params, 'codepage', options.codepage);
 							const start = await synologyApiRequest.call(
 								this,
 								session,
@@ -734,6 +770,11 @@ export class SynologyFileStation implements INodeType {
 							addIfSet(params, 'password', options.password);
 							addIfSet(params, 'sort_by', options.sortBy);
 							addIfSet(params, 'sort_direction', options.sortDirection);
+							addIfSet(params, 'codepage', options.codepage);
+							// The archive root is listed when no folder item ID is set (-1)
+							if (typeof options.folderItemId === 'number' && options.folderItemId >= 0) {
+								params.item_id = options.folderItemId;
+							}
 							const data = await synologyApiRequest.call(
 								this,
 								session,
@@ -765,7 +806,7 @@ export class SynologyFileStation implements INodeType {
 								responseData = { writable: true, path, filename: fileName };
 							} catch (error) {
 								// The API reports "not writable" as an error response, but only
-								// genuine permission/path errors mean "not writable" — session or
+								// genuine permission/path errors mean "not writable". Session or
 								// system errors must fail the execution instead of producing a
 								// false negative
 								const code = dsmErrorCode(error);
@@ -865,7 +906,13 @@ export class SynologyFileStation implements INodeType {
 							const options = this.getNodeParameter('options', i, {}) as IDataObject;
 							const params: IDataObject = { path, name };
 							addIfSet(params, 'index', options.index);
-							await synologyApiRequest.call(this, session, 'SYNO.FileStation.Favorite', 'add', params);
+							await synologyApiRequest.call(
+								this,
+								session,
+								'SYNO.FileStation.Favorite',
+								'add',
+								params,
+							);
 							responseData = { success: true, path, name };
 						} else if (operation === 'clearBroken') {
 							await synologyApiRequest.call(
@@ -880,7 +927,7 @@ export class SynologyFileStation implements INodeType {
 							await synologyApiRequest.call(this, session, 'SYNO.FileStation.Favorite', 'delete', {
 								path,
 							});
-							responseData = { success: true, path };
+							responseData = { deleted: true, success: true, path };
 						} else if (operation === 'getAll') {
 							const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
 							const options = this.getNodeParameter('options', i, {}) as IDataObject;

@@ -59,7 +59,7 @@ export const shareFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '/photo/vacation/img_001.jpg',
+		placeholder: 'e.g. /photo/vacation/img_001.jpg',
 		description: 'Path of the file or folder to share, starting with a shared folder',
 		displayOptions: { show: { resource: ['share'], operation: ['create'] } },
 	},
@@ -76,18 +76,18 @@ export const shareFields: INodeProperties[] = [
 				name: 'dateAvailable',
 				type: 'string',
 				default: '',
-				placeholder: 'YYYY-MM-DD',
+				placeholder: 'e.g. 2026-12-31',
 				description:
-					'Date (in the timezone of the NAS) from which the link becomes usable. Leave empty for immediately.',
+					'Date in YYYY-MM-DD format, in the timezone of the NAS, from which the link becomes usable. Leave empty to make it usable immediately.',
 			},
 			{
 				displayName: 'Expires On',
 				name: 'dateExpired',
 				type: 'string',
 				default: '',
-				placeholder: 'YYYY-MM-DD',
+				placeholder: 'e.g. 2026-12-31',
 				description:
-					'Date (in the timezone of the NAS) at which the link expires. Leave empty for a permanent link.',
+					'Date in YYYY-MM-DD format, in the timezone of the NAS, at which the link expires. Leave empty for a permanent link.',
 			},
 			{
 				displayName: 'Password',
@@ -109,7 +109,7 @@ export const shareFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: 'pHTBKQf9',
+		placeholder: 'e.g. pHTBKQf9',
 		description: 'Unique ID of the share link (as returned when the link was created)',
 		displayOptions: { show: { resource: ['share'], operation: ['delete', 'get', 'update'] } },
 	},
@@ -197,18 +197,18 @@ export const shareFields: INodeProperties[] = [
 				name: 'dateAvailable',
 				type: 'string',
 				default: '',
-				placeholder: 'YYYY-MM-DD',
+				placeholder: 'e.g. 2026-12-31',
 				description:
-					'Date (in the timezone of the NAS) from which the link becomes usable. Set to 0 to make it usable immediately.',
+					'Date in YYYY-MM-DD format, in the timezone of the NAS, from which the link becomes usable. Set to 0 to make it usable immediately.',
 			},
 			{
 				displayName: 'Expires On',
 				name: 'dateExpired',
 				type: 'string',
 				default: '',
-				placeholder: 'YYYY-MM-DD',
+				placeholder: 'e.g. 2026-12-31',
 				description:
-					'Date (in the timezone of the NAS) at which the link expires. Set to 0 to make the link permanent.',
+					'Date in YYYY-MM-DD format, in the timezone of the NAS, at which the link expires. Set to 0 to make the link permanent.',
 			},
 			{
 				displayName: 'Password',

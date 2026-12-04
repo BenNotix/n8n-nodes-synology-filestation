@@ -10,13 +10,44 @@ const maxWaitTimeOption: INodeProperties = {
 		'Maximum time in seconds to wait for the task to finish before stopping it and failing',
 };
 
+const codepageOption: INodeProperties = {
+	displayName: 'File Name Encoding',
+	name: 'codepage',
+	type: 'options',
+	options: [
+		{ name: 'Chinese (Simplified)', value: 'chs' },
+		{ name: 'Chinese (Traditional)', value: 'cht' },
+		{ name: 'Czech', value: 'csy' },
+		{ name: 'Danish', value: 'dan' },
+		{ name: 'Dutch', value: 'nld' },
+		{ name: 'English', value: 'enu' },
+		{ name: 'French', value: 'fre' },
+		{ name: 'German', value: 'ger' },
+		{ name: 'Hungarian', value: 'hun' },
+		{ name: 'Italian', value: 'ita' },
+		{ name: 'Japanese', value: 'jpn' },
+		{ name: 'Korean', value: 'krn' },
+		{ name: 'Norwegian', value: 'nor' },
+		{ name: 'Polish', value: 'plk' },
+		{ name: 'Portuguese (Brazil)', value: 'ptb' },
+		{ name: 'Portuguese (Portugal)', value: 'ptg' },
+		{ name: 'Russian', value: 'rus' },
+		{ name: 'Spanish', value: 'spn' },
+		{ name: 'Swedish', value: 'sve' },
+		{ name: 'Turkish', value: 'trk' },
+	],
+	default: 'enu',
+	description:
+		'Language code page used to decode the file names inside the archive. Set it when the names show garbled characters. Without it, the NAS uses its DSM code page setting.',
+};
+
 const waitForCompletionOption: INodeProperties = {
 	displayName: 'Wait for Completion',
 	name: 'waitForCompletion',
 	type: 'boolean',
 	default: true,
 	description:
-		'Whether to wait until the NAS has finished the task. If disabled, the task ID is returned instead — track it with the Background Task resource.',
+		'Whether to wait until the NAS has finished the task. If disabled, the task ID is returned instead. Track it with the Background Task resource.',
 };
 
 export const archiveOperations: INodeProperties[] = [
@@ -60,7 +91,7 @@ export const archiveFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '/photo/vacation',
+		placeholder: 'e.g. /photo/vacation',
 		description: 'Path of the file or folder to compress, starting with a shared folder',
 		displayOptions: { show: { resource: ['archive'], operation: ['compress'] } },
 	},
@@ -70,7 +101,7 @@ export const archiveFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '/backup/vacation.zip',
+		placeholder: 'e.g. /backup/vacation.zip',
 		description: 'Path (including the file name) of the archive to create',
 		displayOptions: { show: { resource: ['archive'], operation: ['compress'] } },
 	},
@@ -154,7 +185,7 @@ export const archiveFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '/download/archive.zip',
+		placeholder: 'e.g. /download/archive.zip',
 		description:
 			'Path of the archive to extract, starting with a shared folder. Supported formats: zip, gz, tar, tgz, tbz, bz2, rar, 7z, iso.',
 		displayOptions: { show: { resource: ['archive'], operation: ['extract'] } },
@@ -165,7 +196,7 @@ export const archiveFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '/download/extracted',
+		placeholder: 'e.g. /download/extracted',
 		description: 'Path of the folder the archive is extracted into',
 		displayOptions: { show: { resource: ['archive'], operation: ['extract'] } },
 	},
@@ -184,6 +215,7 @@ export const archiveFields: INodeProperties[] = [
 				default: false,
 				description: 'Whether to extract into a subfolder named after the archive',
 			},
+			codepageOption,
 			{
 				displayName: 'Keep Folder Structure',
 				name: 'keepDir',
@@ -220,7 +252,7 @@ export const archiveFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '/download/archive.zip',
+		placeholder: 'e.g. /download/archive.zip',
 		description: 'Path of the archive to inspect, starting with a shared folder',
 		displayOptions: { show: { resource: ['archive'], operation: ['listContents'] } },
 	},
@@ -251,6 +283,15 @@ export const archiveFields: INodeProperties[] = [
 		default: {},
 		displayOptions: { show: { resource: ['archive'], operation: ['listContents'] } },
 		options: [
+			codepageOption,
+			{
+				displayName: 'Folder Item ID',
+				name: 'folderItemId',
+				type: 'number',
+				default: -1,
+				description:
+					'Item ID of a folder inside the archive, as returned in the "item_id" field of this operation. Only the content of this folder is listed. -1 lists the root of the archive.',
+			},
 			{
 				displayName: 'Password',
 				name: 'password',

@@ -50,7 +50,14 @@ export const folderOperations: INodeProperties[] = [
 				name: 'Get Many',
 				value: 'getAll',
 				description: 'List the files and folders inside a folder',
-				action: 'List folder contents',
+				action: 'Get many files in a folder',
+			},
+			{
+				name: 'List Mount Points',
+				value: 'listMountPoints',
+				description:
+					'List the folders where a remote (CIFS or NFS) share or an ISO image is mounted',
+				action: 'List mount point folders',
 			},
 			{
 				name: 'List Shares',
@@ -73,7 +80,7 @@ export const folderFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '/photo',
+		placeholder: 'e.g. /photo',
 		description: 'Path of the folder the new folder is created in, starting with a shared folder',
 		displayOptions: { show: { resource: ['folder'], operation: ['create'] } },
 	},
@@ -83,7 +90,7 @@ export const folderFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: 'new-folder',
+		placeholder: 'e.g. new-folder',
 		description: 'Name of the new folder',
 		displayOptions: { show: { resource: ['folder'], operation: ['create'] } },
 	},
@@ -124,7 +131,7 @@ export const folderFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '/photo/old-folder',
+		placeholder: 'e.g. /photo/old-folder',
 		description: 'Path of the folder to delete, starting with a shared folder',
 		displayOptions: { show: { resource: ['folder'], operation: ['delete'] } },
 	},
@@ -159,7 +166,7 @@ export const folderFields: INodeProperties[] = [
 				type: 'boolean',
 				default: true,
 				description:
-					'Whether to wait until the NAS has finished the deletion. If disabled, the task ID is returned instead — track it with the Background Task resource.',
+					'Whether to wait until the NAS has finished the deletion. If disabled, the task ID is returned instead. Track it with the Background Task resource.',
 			},
 		],
 	},
@@ -173,7 +180,7 @@ export const folderFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '/photo/vacation',
+		placeholder: 'e.g. /photo/vacation',
 		description: 'Path of the folder to list, starting with a shared folder',
 		displayOptions: { show: { resource: ['folder'], operation: ['getAll'] } },
 	},
@@ -183,7 +190,9 @@ export const folderFields: INodeProperties[] = [
 		type: 'boolean',
 		default: false,
 		description: 'Whether to return all results or only up to a given limit',
-		displayOptions: { show: { resource: ['folder'], operation: ['getAll', 'listShares'] } },
+		displayOptions: {
+			show: { resource: ['folder'], operation: ['getAll', 'listMountPoints', 'listShares'] },
+		},
 	},
 	{
 		displayName: 'Limit',
@@ -193,7 +202,11 @@ export const folderFields: INodeProperties[] = [
 		typeOptions: { minValue: 1 },
 		description: 'Max number of results to return',
 		displayOptions: {
-			show: { resource: ['folder'], operation: ['getAll', 'listShares'], returnAll: [false] },
+			show: {
+				resource: ['folder'],
+				operation: ['getAll', 'listMountPoints', 'listShares'],
+				returnAll: [false],
+			},
 		},
 	},
 	{
@@ -228,7 +241,7 @@ export const folderFields: INodeProperties[] = [
 				name: 'pattern',
 				type: 'string',
 				default: '',
-				placeholder: '*.jpg',
+				placeholder: 'e.g. *.jpg',
 				description:
 					'Case-insensitive glob pattern the file names must match. Without glob characters (* or ?) the pattern matches partially. Multiple patterns can be separated by commas.',
 			},
@@ -275,6 +288,59 @@ export const folderFields: INodeProperties[] = [
 				type: 'boolean',
 				default: false,
 				description: 'Whether to list only writable shared folders',
+			},
+			{
+				displayName: 'Sort By',
+				name: 'sortBy',
+				type: 'options',
+				options: sortByOptions.filter(
+					(option) => option.value !== 'size' && option.value !== 'type',
+				),
+				default: 'name',
+			},
+			sortDirection,
+		],
+	},
+
+	// ----------------------------------------
+	//         folder: listMountPoints
+	// ----------------------------------------
+	{
+		displayName: 'Mount Type',
+		name: 'mountType',
+		type: 'options',
+		required: true,
+		options: [
+			{ name: 'CIFS (SMB)', value: 'cifs', description: 'Remote Windows or SMB shares' },
+			{ name: 'ISO Image', value: 'iso', description: 'Mounted ISO disk images' },
+			{ name: 'NFS', value: 'nfs', description: 'Remote NFS shares' },
+		],
+		default: 'cifs',
+		description: 'Type of the virtual file system to list the mount points of',
+		displayOptions: { show: { resource: ['folder'], operation: ['listMountPoints'] } },
+	},
+	{
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add option',
+		default: {},
+		displayOptions: { show: { resource: ['folder'], operation: ['listMountPoints'] } },
+		options: [
+			{
+				displayName: 'Additional Fields',
+				name: 'additional',
+				type: 'multiOptions',
+				options: [
+					{ name: 'Mount Point Type', value: 'mount_point_type' },
+					{ name: 'Owner', value: 'owner' },
+					{ name: 'Permissions', value: 'perm' },
+					{ name: 'Real Path', value: 'real_path' },
+					{ name: 'Time', value: 'time' },
+					{ name: 'Volume Status', value: 'volume_status' },
+				],
+				default: [],
+				description: 'Extra mount point information to include in the response',
 			},
 			{
 				displayName: 'Sort By',

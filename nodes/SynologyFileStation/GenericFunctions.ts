@@ -10,7 +10,7 @@ import { NodeApiError, NodeOperationError, sleep } from 'n8n-workflow';
 
 /**
  * The stream type accepted by n8n's binary helpers, extracted from the helper
- * signature — community nodes may not import Node.js built-in modules, so the
+ * signature: community nodes may not import Node.js built-in modules, so the
  * `Readable` type cannot come from 'stream' directly.
  */
 type Readable = Exclude<Parameters<IExecuteFunctions['helpers']['prepareBinaryData']>[0], Buffer>;
@@ -37,7 +37,7 @@ export interface SynologySession {
 	headers: Record<string, string>;
 	/**
 	 * Server-side "now" (epoch seconds) parsed from the Date header of the
-	 * discovery response — the reference clock for comparing NAS timestamps.
+	 * discovery response, the reference clock for comparing NAS timestamps.
 	 */
 	serverNow?: number;
 }
@@ -102,9 +102,9 @@ const AUTH_ERRORS: Record<number, string> = {
 	400: 'No such account or incorrect password',
 	401: 'Account disabled',
 	402: 'Permission denied',
-	403: '2-factor authentication code required — use an account without 2FA',
+	403: '2-factor authentication code required. Use an account without 2FA.',
 	404: 'Failed to authenticate the 2-factor authentication code',
-	406: '2-factor authentication is enforced — use an account without 2FA',
+	406: '2-factor authentication is enforced. Use an account without 2FA.',
 	407: 'Blocked IP source',
 	408: 'Password expired and cannot be changed',
 	409: 'Expired password',
@@ -240,7 +240,9 @@ function apiError(
 				: target;
 		})
 		.join('; ');
-	const description = [details, hint].filter((part) => part !== undefined && part !== '').join(' — ');
+	const description = [details, hint]
+		.filter((part) => part !== undefined && part !== '')
+		.join('. ');
 	return new NodeApiError(this.getNode(), error as JsonObject, {
 		message,
 		description: description !== '' ? description : undefined,
@@ -282,8 +284,7 @@ export function parseCustomHeaders(credentials: IDataObject): Record<string, str
 		return headers;
 	}
 	for (const entry of entries as IDataObject[]) {
-		const name =
-			typeof entry.name === 'string' ? entry.name.replace(/[\r\n]+/g, '').trim() : '';
+		const name = typeof entry.name === 'string' ? entry.name.replace(/[\r\n]+/g, '').trim() : '';
 		if (name === '') {
 			continue;
 		}
@@ -303,7 +304,7 @@ function parseJsonBody(this: SynologyContext, body: unknown): IDataObject {
 		} catch {
 			throw new NodeOperationError(
 				this.getNode(),
-				'The Synology NAS returned a non-JSON response — is the base URL pointing to DSM?',
+				'The Synology NAS returned a non-JSON response. Check that the base URL points to DSM.',
 			);
 		}
 	}
@@ -314,7 +315,7 @@ function resolveApi(session: SynologySession, api: string): { path: string; vers
 	const info = session.apiInfo[api];
 	const preferred = PREFERRED_VERSIONS[api] ?? 1;
 	if (info === undefined) {
-		// Not reported by SYNO.API.Info — fall back to the DSM 6/7 default entry point
+		// Not reported by SYNO.API.Info: fall back to the DSM 6/7 default entry point
 		return { path: 'entry.cgi', version: preferred };
 	}
 	const version = Math.max(info.minVersion, Math.min(preferred, info.maxVersion));
@@ -327,7 +328,7 @@ export function resolvedApiVersion(session: SynologySession, api: string): numbe
 }
 
 /**
- * Fail with an actionable message when the NAS does not expose an API —
+ * Fail with an actionable message when the NAS does not expose an API,
  * typically because the corresponding package (e.g. Cloud Sync) is not
  * installed. Without this check the request would die with a cryptic
  * "requested API does not exist" (error 102).
@@ -347,7 +348,7 @@ export function requireSynologyApi(
  * Log into DSM: discover the API paths/versions of this NAS through
  * SYNO.API.Info (its own location is the only fixed one), then create a
  * File Station session and keep the sid. Credential values are read here and
- * handed to `establishSession`, which performs the HTTP handshake — DSM's
+ * handed to `establishSession`, which performs the HTTP handshake. DSM's
  * sid-based flow cannot be expressed as a static credential `authenticate`
  * block, so the generic authenticated-request helper does not apply.
  */
@@ -439,8 +440,11 @@ async function establishSession(
 	return session;
 }
 
-/** Best-effort logout — a failure here must never mask the actual result. */
-export async function synologyLogout(this: SynologyContext, session: SynologySession): Promise<void> {
+/** Best-effort logout: a failure here must never mask the actual result. */
+export async function synologyLogout(
+	this: SynologyContext,
+	session: SynologySession,
+): Promise<void> {
 	if (session.sid === '') {
 		return;
 	}
@@ -465,7 +469,7 @@ export async function synologyLogout(this: SynologyContext, session: SynologySes
 
 /**
  * Make an authenticated File Station API request and return the `data` object.
- * Params set to undefined/null are dropped ('' is kept — e.g. an empty sharing
+ * Params set to undefined/null are dropped ('' is kept, e.g. an empty sharing
  * password means "remove it"); strings and arrays are JSON-encoded per the
  * File Station request format.
  */
@@ -519,7 +523,7 @@ async function streamToString(stream: Readable, maxBytes = 4 * 1024 * 1024): Pro
  * Request an endpoint that responds with raw file content (Download, Thumb).
  * The body is returned as a stream so large downloads are not buffered in
  * memory. DSM signals errors either as an HTTP error status (Thumb) or as a
- * JSON envelope served with a JSON/text content type — real file bytes always
+ * JSON envelope served with a JSON/text content type. Real file bytes always
  * come with a binary content type (mode=download forces octet-stream), so the
  * content type is a reliable discriminator.
  */
@@ -559,7 +563,7 @@ export async function synologyBinaryRequest(
 		if (api === 'SYNO.FileStation.Thumb' && statusCode === 404) {
 			throw new NodeOperationError(
 				this.getNode(),
-				'The NAS has no thumbnail for this file — thumbnails only exist for supported image formats, and for videos indexed in the "photo" shared folder or user home folders',
+				'The NAS has no thumbnail for this file. Thumbnails only exist for supported image formats, and for videos indexed in the "photo" shared folder or user home folders',
 			);
 		}
 		throw new NodeOperationError(
@@ -579,7 +583,7 @@ export async function synologyBinaryRequest(
 		if (parsed !== undefined && parsed.success === false && parsed.error !== undefined) {
 			throw apiError.call(this, api, parsed.error as IDataObject, pathFormatHint(params));
 		}
-		// Not an error envelope after all — hand the bytes through
+		// Not an error envelope after all: hand the bytes through
 		return { content: Buffer.from(text, 'utf8'), contentType };
 	}
 
@@ -589,7 +593,7 @@ export async function synologyBinaryRequest(
 /**
  * Upload a file with SYNO.FileStation.Upload as RFC 1867 multipart/form-data.
  * Every parameter travels as its own part and the binary file part must come
- * last — the multipart body is built by hand to guarantee that ordering.
+ * last, so the multipart body is built by hand to guarantee that ordering.
  */
 export async function synologyUploadRequest(
 	this: IExecuteFunctions,
@@ -675,7 +679,7 @@ export async function waitForSynologyTask(
 			if (hint !== undefined && error instanceof NodeApiError) {
 				error.description =
 					error.description !== undefined && error.description !== null && error.description !== ''
-						? `${error.description} — ${hint}`
+						? `${error.description}. ${hint}`
 						: hint;
 			}
 			const alreadyWrapped = error;
@@ -712,7 +716,7 @@ export function fileErrorMessage(code: number): string {
 const PATH_PARAM_KEYS = ['path', 'folder_path', 'file_path', 'dest_folder_path', 'dest_file_path'];
 
 /**
- * A hint for the most common path mistake — a computer mount path or an
+ * A hint for the most common path mistake: a computer mount path or an
  * internal volume path pasted where a File Station path (starting with the
  * shared folder name) is expected. DSM rejects those with unhelpful generic
  * errors. Case-sensitive on purpose: a real shared folder named "volumes"
@@ -720,7 +724,7 @@ const PATH_PARAM_KEYS = ['path', 'folder_path', 'file_path', 'dest_folder_path',
  */
 export function fileStationPathHint(path: string): string | undefined {
 	if (/^\/Volumes\//.test(path)) {
-		return `"${path}" looks like a macOS mount path. File Station paths start with the shared folder name as shown in DSM (for example /photo/…) — remove the /Volumes prefix and use "Folder → List Shares" to see the available shared folders.`;
+		return `"${path}" looks like a macOS mount path. File Station paths start with the shared folder name as shown in DSM (for example /photo/…). Remove the /Volumes prefix and use "Folder → List Shares" to see the available shared folders.`;
 	}
 	if (/^\/volume\d+\//.test(path)) {
 		return `"${path}" looks like an internal volume path. File Station paths start with the shared folder name (for example /photo/…), without the /volumeX prefix.`;
@@ -751,7 +755,7 @@ function pathFormatHint(params: IDataObject): string | undefined {
  * (common when a path is pasted from Finder or a terminal), add the missing
  * leading slash, and reject Windows-style paths outright.
  *
- * The content of a quote-wrapped path is used verbatim — quoting is also the
+ * The content of a quote-wrapped path is used verbatim: quoting is also the
  * way to express a name with an intentional leading/trailing space.
  */
 export function normalizeFileStationPath(
@@ -769,7 +773,7 @@ export function normalizeFileStationPath(
 	if (/^(\\\\|[A-Za-z]:[\\/])/.test(path.trim())) {
 		throw new NodeOperationError(
 			this.getNode(),
-			`"${path}" is a Windows-style path — File Station paths start with the shared folder name as shown in DSM, for example /photo/vacation/img_001.jpg`,
+			`"${path}" is a Windows-style path. File Station paths start with the shared folder name as shown in DSM, for example /photo/vacation/img_001.jpg`,
 			{ itemIndex },
 		);
 	}
@@ -820,7 +824,7 @@ export async function runSynologySearch(
 				}
 				throw new NodeOperationError(
 					this.getNode(),
-					`The search did not finish within ${maxWaitTime} seconds — narrow the search or increase Max Wait Time`,
+					`The search did not finish within ${maxWaitTime} seconds. Narrow the search or increase Max Wait Time.`,
 				);
 			}
 			await sleep(POLL_INTERVAL_MS);

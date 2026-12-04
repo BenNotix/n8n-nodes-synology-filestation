@@ -12,7 +12,7 @@ const SID = 'MOCKSID123';
 const T0 = Math.floor(Date.now() / 1000);
 
 function json(res, body) {
-	// DSM serves JSON as text/plain in many versions — mimic that quirk
+	// DSM serves JSON as text/plain in many versions; mimic that quirk
 	res.writeHead(200, { 'Content-Type': 'text/plain; charset="UTF-8"' });
 	res.end(JSON.stringify(body));
 }
@@ -175,13 +175,48 @@ function handle(req, res, url, params) {
 	if (api === 'SYNO.FileStation.CheckPermission' && method === 'write') {
 		const p = params.get('path');
 		if (p === '"/photo/readonly"') return fail(res, 407); // operation not permitted
-		if (p === '"/gone-session"') return fail(res, 106); // session timeout — must NOT read as writable:false
+		if (p === '"/gone-session"') return fail(res, 106); // session timeout: must NOT read as writable:false
 		return json(res, { success: true });
 	}
 
 	if (api === 'SYNO.FileStation.Thumb' && method === 'get') {
 		res.writeHead(404, { 'Content-Type': 'text/html' });
 		return res.end('Not Found');
+	}
+
+	if (api === 'SYNO.FileStation.VirtualFolder' && method === 'list') {
+		if (params.get('type') !== '"cifs"') return fail(res, 400);
+		if (params.get('limit') !== '0') return fail(res, 400); // smoke test uses returnAll
+		if (params.get('additional') !== '["real_path","volume_status"]') return fail(res, 400);
+		return json(res, { success: true, data: { total: 1, offset: 0, folders: [
+			{ isdir: true, name: 'remote', path: '/video/remote', additional: { real_path: '/volume1/video/remote', volume_status: { readonly: false } } },
+		] } });
+	}
+
+	if (api === 'SYNO.FileStation.Delete') {
+		if (method === 'start') {
+			if (params.get('path') !== '["/photo/old.jpg"]') return fail(res, 408);
+			if (params.get('recursive') !== 'true') return fail(res, 400);
+			return json(res, { success: true, data: { taskid: 'delete1' } });
+		}
+		if (method === 'status') {
+			if (params.get('taskid') !== '"delete1"') return fail(res, 599);
+			return json(res, { success: true, data: { finished: true, path: '/photo/old.jpg' } });
+		}
+	}
+
+	if (api === 'SYNO.FileStation.Extract' && method === 'list') {
+		if (params.get('file_path') !== '"/download/archive.zip"') return fail(res, 408);
+		if (params.get('limit') !== '-1') return fail(res, 400); // returnAll must use -1
+		const itemId = params.get('item_id');
+		if (itemId === null) {
+			if (params.has('codepage')) return fail(res, 400);
+			return json(res, { success: true, data: { total: 1, items: [{ item_id: 3, name: 'docs', path: 'docs', is_dir: true }] } });
+		}
+		// item_id is a bare integer, codepage a JSON-quoted string
+		if (itemId !== '3') return fail(res, 1405);
+		if (params.get('codepage') !== '"ger"') return fail(res, 400);
+		return json(res, { success: true, data: { total: 1, items: [{ item_id: 4, name: 'Übersicht.pdf', path: 'docs/Übersicht.pdf', is_dir: false }] } });
 	}
 
 	if (api === 'SYNO.CloudSync') {
@@ -245,7 +280,7 @@ const server = http.createServer((req, res) => {
 	if (req.method === 'GET') {
 		return handle(req, res, url, url.searchParams);
 	}
-	// POST: upload (multipart) — only _sid travels in the query string
+	// POST: upload (multipart): only _sid travels in the query string
 	const chunks = [];
 	req.on('data', (c) => chunks.push(c));
 	req.on('end', () => {

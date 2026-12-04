@@ -19,7 +19,7 @@ import {
  * How far behind the cursor each poll re-scans. A File Station search is a
  * recursive walk, not a snapshot: a file can be created in an already-walked
  * directory while the walk continues, and only show up on the next poll. The
- * overlap absorbs those races (and small NAS clock drift) — the `seen` map
+ * overlap absorbs those races (and small NAS clock drift), and the `seen` map
  * keeps re-scanned events from firing twice.
  */
 const OVERLAP_SECONDS = 300;
@@ -96,9 +96,6 @@ async function collectCandidates(
 	return [...byPath.values()];
 }
 
-// A polling trigger has no execute() and cannot be called as an AI Agent tool
-// (the type only allows usableAsTool: true, so the property must be omitted)
-// eslint-disable-next-line @n8n/community-nodes/node-usable-as-tool
 export class SynologyFileStationTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Synology File Station Trigger',
@@ -114,6 +111,20 @@ export class SynologyFileStationTrigger implements INodeType {
 		polling: true,
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],
+		// A polling trigger has no execute() to call, so it must never become an AI
+		// tool. n8n gates tool generation on the truthiness of this property, so it
+		// is declared and left unset rather than omitted.
+		usableAsTool: undefined,
+		builderHint: {
+			searchHint:
+				'Starts a workflow when files are created or updated in a folder on a Synology NAS. It polls the DSM File Station search API and emits file metadata, not file content.',
+			relatedNodes: [
+				{
+					nodeType: 'n8n-nodes-synology-filestation.synologyFileStation',
+					relationHint: 'Downloads, moves or shares the file the trigger reports',
+				},
+			],
+		},
 		credentials: [
 			{
 				name: 'synologyApi',
@@ -151,7 +162,7 @@ export class SynologyFileStationTrigger implements INodeType {
 				type: 'string',
 				required: true,
 				default: '',
-				placeholder: '/photo/uploads',
+				placeholder: 'e.g. /photo/uploads',
 				description: 'Path of the watched folder, starting with a shared folder',
 			},
 			{
@@ -173,7 +184,7 @@ export class SynologyFileStationTrigger implements INodeType {
 						name: 'extension',
 						type: 'string',
 						default: '',
-						placeholder: 'jpg,png',
+						placeholder: 'e.g. jpg,png',
 						description:
 							'Only files whose extension matches this case-insensitive glob pattern. Multiple patterns can be separated by commas.',
 					},
@@ -201,7 +212,7 @@ export class SynologyFileStationTrigger implements INodeType {
 						name: 'pattern',
 						type: 'string',
 						default: '',
-						placeholder: 'report_*',
+						placeholder: 'e.g. report_*',
 						description:
 							'Case-insensitive glob pattern the file names must match. Without glob characters (* or ?) the pattern matches partially. Multiple patterns can be separated by spaces.',
 					},
@@ -240,7 +251,12 @@ export class SynologyFileStationTrigger implements INodeType {
 					this,
 					session,
 					baseParams,
-					{ limit: 10, sort_by: sortKey, sort_direction: 'desc', additional: ['size', 'time', 'type'] },
+					{
+						limit: 10,
+						sort_by: sortKey,
+						sort_direction: 'desc',
+						additional: ['size', 'time', 'type'],
+					},
 					maxWaitTime,
 				);
 				return files.length === 0 ? null : [this.helpers.returnJsonArray(files)];
@@ -256,7 +272,14 @@ export class SynologyFileStationTrigger implements INodeType {
 			const cursor = bootstrap ? nasNow : (staticData.watermark as number);
 			const from = Math.max(0, cursor - OVERLAP_SECONDS);
 
-			const files = await collectCandidates.call(this, session, event, baseParams, from, maxWaitTime);
+			const files = await collectCandidates.call(
+				this,
+				session,
+				event,
+				baseParams,
+				from,
+				maxWaitTime,
+			);
 
 			const withTimes = files
 				.map((file) => ({ file, time: eventTimeOf(file, event) }))
@@ -282,7 +305,7 @@ export class SynologyFileStationTrigger implements INodeType {
 			});
 
 			if (event === 'fileUpdated') {
-				// An update means the file changed after it was created — judged on
+				// An update means the file changed after it was created, judged on
 				// the file's own timestamps, so a brand-new file never counts
 				emitted = emitted.filter(
 					({ file }) => (fileTime(file, 'crtime') ?? 0) < (fileTime(file, 'mtime') ?? 0),
@@ -301,7 +324,9 @@ export class SynologyFileStationTrigger implements INodeType {
 
 			// Prune dedup entries that fell out of the overlap window; cap the map
 			// by dropping the oldest entries if a burst overflows it
-			let entries = Object.entries(seen).filter(([, time]) => time >= newWatermark - OVERLAP_SECONDS);
+			let entries = Object.entries(seen).filter(
+				([, time]) => time >= newWatermark - OVERLAP_SECONDS,
+			);
 			if (entries.length > SEEN_CAP) {
 				entries = entries.sort((a, b) => b[1] - a[1]).slice(0, SEEN_CAP);
 			}

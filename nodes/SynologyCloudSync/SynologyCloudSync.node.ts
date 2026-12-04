@@ -20,11 +20,11 @@ import { reportFields, reportOperations } from './descriptions/ReportDescription
 import { taskFields, taskOperations } from './descriptions/TaskDescription';
 
 const CLOUD_SYNC_MISSING =
-	'Cloud Sync is not available on this NAS — install the Cloud Sync package from the DSM Package Center, and make sure the account is allowed to use it';
+	'Cloud Sync is not available on this NAS. Install the Cloud Sync package from the DSM Package Center, and make sure the account is allowed to use it';
 
 /**
  * Read a connection/task ID, coercing expression or AI-agent supplied strings
- * and rejecting the unset default — 0 is never a legitimate Cloud Sync ID, and
+ * and rejecting the unset default: 0 is never a legitimate Cloud Sync ID, and
  * letting it through would target a wrong object on destructive operations.
  */
 function getPositiveId(
@@ -37,7 +37,7 @@ function getPositiveId(
 	if (!Number.isInteger(value) || value <= 0) {
 		throw new NodeOperationError(
 			this.getNode(),
-			`"${displayName}" must be a positive ID — find it with the Get Many operation`,
+			`"${displayName}" must be a positive ID. Find it with the Get Many operation.`,
 			{ itemIndex },
 		);
 	}
@@ -63,6 +63,16 @@ export class SynologyCloudSync implements INodeType {
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
 		usableAsTool: true,
+		builderHint: {
+			searchHint:
+				'Monitors and controls the Cloud Sync package of a Synology NAS: lists cloud connections with their sync status, pauses or resumes them, and reads sync logs. The Cloud Sync package must be installed on the NAS.',
+			relatedNodes: [
+				{
+					nodeType: 'n8n-nodes-synology-filestation.synologyFileStation',
+					relationHint: 'Manages the local NAS files that Cloud Sync synchronizes',
+				},
+			],
+		},
 		credentials: [
 			{
 				name: 'synologyApi',
@@ -72,7 +82,7 @@ export class SynologyCloudSync implements INodeType {
 		properties: [
 			{
 				displayName:
-					'Cloud Sync has no official API documentation — this node relies on the same reverse-engineered endpoints the DSM web UI uses. Most operations require an account with access to the Cloud Sync application.',
+					'Cloud Sync has no official API documentation. This node relies on the same reverse-engineered endpoints the DSM web UI uses. Most operations require an account with access to the Cloud Sync application.',
 				name: 'notice',
 				type: 'notice',
 				default: '',
@@ -132,7 +142,7 @@ export class SynologyCloudSync implements INodeType {
 							await synologyApiRequest.call(this, session, 'SYNO.CloudSync', 'unlink_connection', {
 								connection_id: connectionId,
 							});
-							responseData = { success: true, connectionId };
+							responseData = { deleted: true, success: true, connectionId };
 						} else if (operation === 'get') {
 							const connectionId = getPositiveId.call(this, 'connectionId', 'Connection ID', i);
 							const settings = await synologyApiRequest.call(
@@ -152,10 +162,16 @@ export class SynologyCloudSync implements INodeType {
 							responseData = { connectionId, settings, information };
 						} else if (operation === 'getAll') {
 							const options = this.getNodeParameter('options', i, {}) as IDataObject;
-							const data = await synologyApiRequest.call(this, session, 'SYNO.CloudSync', 'list_conn', {
-								is_tray: false,
-								group_by: (options.groupBy as string) ?? 'group_by_user',
-							});
+							const data = await synologyApiRequest.call(
+								this,
+								session,
+								'SYNO.CloudSync',
+								'list_conn',
+								{
+									is_tray: false,
+									group_by: (options.groupBy as string) ?? 'group_by_user',
+								},
+							);
 							responseData = (data.conn as IDataObject[]) ?? [];
 						} else if (operation === 'getLogs') {
 							const connectionId = getPositiveId.call(this, 'connectionId', 'Connection ID', i);
@@ -188,16 +204,22 @@ export class SynologyCloudSync implements INodeType {
 							let offset = 0;
 							for (;;) {
 								const pageSize = Math.min(LOG_PAGE_SIZE, wanted - logs.length);
-								const page = await synologyApiRequest.call(this, session, 'SYNO.CloudSync', 'get_log', {
-									...baseParams,
-									offset,
-									limit: pageSize,
-								});
+								const page = await synologyApiRequest.call(
+									this,
+									session,
+									'SYNO.CloudSync',
+									'get_log',
+									{
+										...baseParams,
+										offset,
+										limit: pageSize,
+									},
+								);
 								const entries = (page.items as IDataObject[]) ?? [];
 								logs.push(...entries);
 								offset += entries.length;
 								const total = Number(page.total);
-								// The NAS may serve fewer entries than requested — keep going
+								// The NAS may serve fewer entries than requested: keep going
 								// until the reported total is reached; without a usable total,
 								// the empty-page guard terminates the loop
 								const knownTotal = Number.isFinite(total) ? total : Number.POSITIVE_INFINITY;
@@ -241,12 +263,18 @@ export class SynologyCloudSync implements INodeType {
 								connection_id: connectionId,
 								session_id: sessionId,
 							});
-							responseData = { success: true, connectionId, sessionId };
+							responseData = { deleted: true, success: true, connectionId, sessionId };
 						} else if (operation === 'getAll') {
 							const connectionId = getPositiveId.call(this, 'connectionId', 'Connection ID', i);
-							const data = await synologyApiRequest.call(this, session, 'SYNO.CloudSync', 'list_sess', {
-								connection_id: connectionId,
-							});
+							const data = await synologyApiRequest.call(
+								this,
+								session,
+								'SYNO.CloudSync',
+								'list_sess',
+								{
+									connection_id: connectionId,
+								},
+							);
 							responseData = (data.sess as IDataObject[]) ?? [];
 						}
 					}

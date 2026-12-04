@@ -311,6 +311,43 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 		assert(threw, 'Windows path throws before any request');
 	}
 
+	// 19. folder.listMountPoints: JSON-quoted type, returnAll, additional array
+	{
+		const out = await run('folder.listMountPoints', {
+			resource: 'folder', operation: 'listMountPoints', mountType: 'cifs', returnAll: true,
+			options: { additional: ['real_path', 'volume_status'] },
+		});
+		assert(out.length === 1 && out[0].json.path === '/video/remote', 'mount point listed');
+		assert(out[0].json.additional.real_path === '/volume1/video/remote', 'additional fields returned');
+	}
+
+	// 20. file.delete: output follows the n8n delete convention
+	{
+		const out = await run('file.delete', {
+			resource: 'file', operation: 'delete', path: '/photo/old.jpg', options: { maxWaitTime: 30 },
+		});
+		assert(out[0].json.deleted === true, 'delete result carries deleted: true');
+		assert(out[0].json.success === true && out[0].json.path === '/photo/old.jpg', 'delete result keeps success and path');
+	}
+
+	// 21. archive.listContents: root listing sends neither item_id nor codepage
+	{
+		const out = await run('archive.listContents (root)', {
+			resource: 'archive', operation: 'listContents', filePath: '/download/archive.zip',
+			returnAll: true, options: {},
+		});
+		assert(out.length === 1 && out[0].json.item_id === 3, 'archive root listed');
+	}
+
+	// 22. archive.listContents: folder item ID and file name encoding
+	{
+		const out = await run('archive.listContents (folder)', {
+			resource: 'archive', operation: 'listContents', filePath: '/download/archive.zip',
+			returnAll: true, options: { folderItemId: 3, codepage: 'ger' },
+		});
+		assert(out.length === 1 && out[0].json.name === 'Übersicht.pdf', 'archive folder listed with code page');
+	}
+
 	// ---- Trigger scenarios ----
 	const pollOnce = async (label, staticData, params, mode = 'trigger') => {
 		console.log(`\n== trigger: ${label}`);
@@ -358,7 +395,7 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 		assert(out === null, 'no duplicate emission');
 	}
 
-	// 22. fileUpdated: judged on the file's own timestamps — the old file whose
+	// 22. fileUpdated: judged on the file's own timestamps: the old file whose
 	// mtime moved counts, the brand-new file (crtime == mtime) does not
 	{
 		const staticData = { watermark: nowSeconds - 60, seen: {} };
@@ -455,6 +492,14 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 			resource: 'report', operation: 'getConfig',
 		});
 		assert(out[0].json.admin_mode === 'enable', 'package config returned');
+	}
+
+	// 32. task.delete: output follows the n8n delete convention
+	{
+		const out = await runCloudSync('task.delete', {
+			resource: 'task', operation: 'delete', connectionId: 5, sessionId: 11,
+		});
+		assert(out[0].json.deleted === true && out[0].json.sessionId === 11, 'task delete carries deleted: true');
 	}
 
 	console.log('\nALL SMOKE TESTS PASSED');

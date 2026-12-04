@@ -35,7 +35,7 @@ export const backgroundTaskFields: INodeProperties[] = [
 		name: 'taskIds',
 		type: 'string',
 		default: '',
-		placeholder: 'FileStation_51D00B7912CDE0B0',
+		placeholder: 'e.g. FileStation_51D00B7912CDE0B0',
 		description:
 			'Comma-separated IDs of the finished tasks to clear. Leave empty to clear all finished tasks.',
 		displayOptions: { show: { resource: ['backgroundTask'], operation: ['clearFinished'] } },

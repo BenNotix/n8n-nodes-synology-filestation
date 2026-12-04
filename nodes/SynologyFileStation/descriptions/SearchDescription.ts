@@ -27,7 +27,7 @@ export const searchFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '/photo',
+		placeholder: 'e.g. /photo',
 		description: 'Path of the folder to search in, starting with a shared folder',
 		displayOptions: { show: { resource: ['search'], operation: ['find'] } },
 	},
@@ -36,7 +36,7 @@ export const searchFields: INodeProperties[] = [
 		name: 'pattern',
 		type: 'string',
 		default: '',
-		placeholder: '*.jpg',
+		placeholder: 'e.g. *.jpg',
 		description:
 			'Case-insensitive glob pattern the file names must match. Without glob characters (* or ?) the pattern matches partially. Multiple patterns can be separated by spaces.',
 		displayOptions: { show: { resource: ['search'], operation: ['find'] } },
@@ -99,7 +99,7 @@ export const searchFields: INodeProperties[] = [
 				name: 'extension',
 				type: 'string',
 				default: '',
-				placeholder: 'jpg,png',
+				placeholder: 'e.g. jpg,png',
 				description:
 					'Only files whose extension matches this case-insensitive glob pattern. Multiple patterns can be separated by commas. Folders never match this filter.',
 			},

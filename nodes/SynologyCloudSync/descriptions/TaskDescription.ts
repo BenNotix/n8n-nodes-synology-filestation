@@ -11,8 +11,7 @@ export const taskOperations: INodeProperties[] = [
 			{
 				name: 'Delete',
 				value: 'delete',
-				description:
-					'Remove a sync task from its connection (synced files stay on both sides)',
+				description: 'Remove a sync task from its connection (synced files stay on both sides)',
 				action: 'Delete a sync task',
 			},
 			{
@@ -34,7 +33,7 @@ export const taskFields: INodeProperties[] = [
 		required: true,
 		default: 0,
 		description:
-			'ID of the cloud connection the tasks belong to — find it with Connection → Get Many',
+			'ID of the cloud connection the tasks belong to. Find it with Connection → Get Many.',
 		displayOptions: { show: { resource: ['task'], operation: ['delete', 'getAll'] } },
 	},
 	{
@@ -43,7 +42,7 @@ export const taskFields: INodeProperties[] = [
 		type: 'number',
 		required: true,
 		default: 0,
-		description: 'ID of the sync task — find it with Get Many (field "sess_id")',
+		description: 'ID of the sync task. Find it with Get Many (field "sess_id").',
 		displayOptions: { show: { resource: ['task'], operation: ['delete'] } },
 	},
 ];
