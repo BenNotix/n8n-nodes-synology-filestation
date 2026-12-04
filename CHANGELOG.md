@@ -2,6 +2,28 @@
 
 All notable changes to `n8n-nodes-synology-filestation` are documented in this file.
 
+## [1.4.0] - 2026-12-04
+
+### Added
+
+- Folder → **List Mount Points**: list the folders where a remote CIFS/NFS share or an ISO image is mounted (`SYNO.FileStation.VirtualFolder`), with sorting and extra fields.
+- Archive → Extract and List Contents: **File Name Encoding** option (the DSM `codepage` parameter) to decode file names of archives made on another system.
+- Archive → List Contents: **Folder Item ID** option to list one folder inside the archive.
+- Builder hints (`builderHint`) on the three nodes, so the n8n AI workflow builder finds them and knows how they relate.
+
+### Changed
+
+- Delete operations (file, folder, share link, favorite, Cloud Sync connection and task) return `deleted: true`. The existing `success` and identifier fields stay.
+- Tooling: `@n8n/node-cli` 1.5, ESLint 9.39, Prettier 3.10, release-it 21 and TypeScript 5.9. CI and the publish workflow run on Node.js 24.
+- Placeholders use the "e.g." form, and the UI text and error messages use plain punctuation without dashes.
+- Folder → Get Many action reads "Get many files in a folder".
+- The smoke suite has 60 assertions.
+
+### Fixed
+
+- README links to the n8n documentation that redirected.
+- The trigger node no longer needs an `eslint-disable` comment: it declares `usableAsTool` as unset, because a polling trigger cannot run as an AI tool.
+
 ## [1.3.1] - 2026-08-04
 
 ### Fixed
