@@ -1,12 +1,12 @@
 import type { INodeProperties } from 'n8n-workflow';
 
-export const taskOperations: INodeProperties[] = [
+export const cloudSyncTaskOperations: INodeProperties[] = [
 	{
 		displayName: 'Operation',
 		name: 'operation',
 		type: 'options',
 		noDataExpression: true,
-		displayOptions: { show: { resource: ['task'] } },
+		displayOptions: { show: { resource: ['cloudSyncTask'] } },
 		options: [
 			{
 				name: 'Delete',
@@ -25,7 +25,7 @@ export const taskOperations: INodeProperties[] = [
 	},
 ];
 
-export const taskFields: INodeProperties[] = [
+export const cloudSyncTaskFields: INodeProperties[] = [
 	{
 		displayName: 'Connection ID',
 		name: 'connectionId',
@@ -33,8 +33,8 @@ export const taskFields: INodeProperties[] = [
 		required: true,
 		default: 0,
 		description:
-			'ID of the cloud connection the tasks belong to. Find it with Connection → Get Many.',
-		displayOptions: { show: { resource: ['task'], operation: ['delete', 'getAll'] } },
+			'ID of the cloud connection the tasks belong to. Find it with Cloud Sync Connection → Get Many.',
+		displayOptions: { show: { resource: ['cloudSyncTask'], operation: ['delete', 'getAll'] } },
 	},
 	{
 		displayName: 'Task ID',
@@ -43,6 +43,6 @@ export const taskFields: INodeProperties[] = [
 		required: true,
 		default: 0,
 		description: 'ID of the sync task. Find it with Get Many (field "sess_id").',
-		displayOptions: { show: { resource: ['task'], operation: ['delete'] } },
+		displayOptions: { show: { resource: ['cloudSyncTask'], operation: ['delete'] } },
 	},
 ];

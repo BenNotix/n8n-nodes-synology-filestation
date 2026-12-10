@@ -1,12 +1,12 @@
 import type { INodeProperties } from 'n8n-workflow';
 
-export const reportOperations: INodeProperties[] = [
+export const cloudSyncReportOperations: INodeProperties[] = [
 	{
 		displayName: 'Operation',
 		name: 'operation',
 		type: 'options',
 		noDataExpression: true,
-		displayOptions: { show: { resource: ['report'] } },
+		displayOptions: { show: { resource: ['cloudSyncReport'] } },
 		options: [
 			{
 				name: 'Get Configuration',
@@ -25,4 +25,4 @@ export const reportOperations: INodeProperties[] = [
 	},
 ];
 
-export const reportFields: INodeProperties[] = [];
+export const cloudSyncReportFields: INodeProperties[] = [];

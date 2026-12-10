@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-synology-filestation",
-	"version": "1.4.0",
+	"version": "1.4.1",
 	"description": "n8n community nodes for Synology DSM File Station: manage NAS files (upload, download, copy, move, rename, delete, share links, search, archives, checksums, thumbnails), trigger workflows on file changes, control Cloud Sync connections, and expose it all as AI Agent tools",
 	"keywords": [
 		"n8n-community-node-package",
@@ -50,8 +50,7 @@
 		],
 		"nodes": [
 			"dist/nodes/SynologyFileStation/SynologyFileStation.node.js",
-			"dist/nodes/SynologyFileStationTrigger/SynologyFileStationTrigger.node.js",
-			"dist/nodes/SynologyCloudSync/SynologyCloudSync.node.js"
+			"dist/nodes/SynologyFileStationTrigger/SynologyFileStationTrigger.node.js"
 		]
 	},
 	"devDependencies": {

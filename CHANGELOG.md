@@ -2,6 +2,15 @@
 
 All notable changes to `n8n-nodes-synology-filestation` are documented in this file.
 
+## [1.4.1] - 2026-12-10
+
+### Changed
+
+- **Breaking**: the **Synology Cloud Sync** node is merged into the **Synology File Station** node as three resources: **Cloud Sync Connection**, **Cloud Sync Task** and **Cloud Sync Report**. The operations and parameters are the same. Replace the old node in your workflows with the Synology File Station node and the matching resource. The package now contains one regular node and one trigger node, as n8n requires.
+- **Background Task → Clear Finished**: **Task IDs** moved into a new **Options** collection.
+- **File → Upload**: **File Name** moved into the **Options** collection. Workflows that set these at the top level fall back to the defaults until you set them again under **Options**.
+- The Cloud Sync notice on the node form moved to the README.
+
 ## [1.4.0] - 2026-12-04
 
 ### Added

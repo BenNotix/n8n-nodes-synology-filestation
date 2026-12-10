@@ -1,12 +1,12 @@
 import type { INodeProperties } from 'n8n-workflow';
 
-export const connectionOperations: INodeProperties[] = [
+export const cloudSyncConnectionOperations: INodeProperties[] = [
 	{
 		displayName: 'Operation',
 		name: 'operation',
 		type: 'options',
 		noDataExpression: true,
-		displayOptions: { show: { resource: ['connection'] } },
+		displayOptions: { show: { resource: ['cloudSyncConnection'] } },
 		options: [
 			{
 				name: 'Delete',
@@ -50,7 +50,7 @@ export const connectionOperations: INodeProperties[] = [
 	},
 ];
 
-export const connectionFields: INodeProperties[] = [
+export const cloudSyncConnectionFields: INodeProperties[] = [
 	// ----------------------------------------
 	//        connection: pause / resume
 	// ----------------------------------------
@@ -60,7 +60,7 @@ export const connectionFields: INodeProperties[] = [
 		type: 'boolean',
 		default: false,
 		description: 'Whether to apply to every connection instead of a single one',
-		displayOptions: { show: { resource: ['connection'], operation: ['pause', 'resume'] } },
+		displayOptions: { show: { resource: ['cloudSyncConnection'], operation: ['pause', 'resume'] } },
 	},
 
 	// ----------------------------------------
@@ -75,7 +75,7 @@ export const connectionFields: INodeProperties[] = [
 		default: 0,
 		description: 'ID of the cloud connection, as returned by the Get Many operation',
 		displayOptions: {
-			show: { resource: ['connection'], operation: ['delete', 'get', 'getLogs'] },
+			show: { resource: ['cloudSyncConnection'], operation: ['delete', 'get', 'getLogs'] },
 		},
 	},
 	{
@@ -86,7 +86,7 @@ export const connectionFields: INodeProperties[] = [
 		default: 0,
 		description: 'ID of the cloud connection, as returned by the Get Many operation',
 		displayOptions: {
-			show: { resource: ['connection'], operation: ['pause', 'resume'], allConnections: [false] },
+			show: { resource: ['cloudSyncConnection'], operation: ['pause', 'resume'], allConnections: [false] },
 		},
 	},
 
@@ -99,7 +99,7 @@ export const connectionFields: INodeProperties[] = [
 		type: 'collection',
 		placeholder: 'Add option',
 		default: {},
-		displayOptions: { show: { resource: ['connection'], operation: ['getAll'] } },
+		displayOptions: { show: { resource: ['cloudSyncConnection'], operation: ['getAll'] } },
 		options: [
 			{
 				displayName: 'Group By',
@@ -123,7 +123,7 @@ export const connectionFields: INodeProperties[] = [
 		type: 'boolean',
 		default: false,
 		description: 'Whether to return all results or only up to a given limit',
-		displayOptions: { show: { resource: ['connection'], operation: ['getLogs'] } },
+		displayOptions: { show: { resource: ['cloudSyncConnection'], operation: ['getLogs'] } },
 	},
 	{
 		displayName: 'Limit',
@@ -133,7 +133,7 @@ export const connectionFields: INodeProperties[] = [
 		typeOptions: { minValue: 1 },
 		description: 'Max number of results to return',
 		displayOptions: {
-			show: { resource: ['connection'], operation: ['getLogs'], returnAll: [false] },
+			show: { resource: ['cloudSyncConnection'], operation: ['getLogs'], returnAll: [false] },
 		},
 	},
 	{
@@ -142,7 +142,7 @@ export const connectionFields: INodeProperties[] = [
 		type: 'collection',
 		placeholder: 'Add Filter',
 		default: {},
-		displayOptions: { show: { resource: ['connection'], operation: ['getLogs'] } },
+		displayOptions: { show: { resource: ['cloudSyncConnection'], operation: ['getLogs'] } },
 		options: [
 			{
 				displayName: 'Action',

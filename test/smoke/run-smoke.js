@@ -16,9 +16,6 @@ const { SynologyFileStation } = require(
 const { SynologyFileStationTrigger } = require(
 	path.join(PROJ, 'dist/nodes/SynologyFileStationTrigger/SynologyFileStationTrigger.node.js'),
 );
-const { SynologyCloudSync } = require(
-	path.join(PROJ, 'dist/nodes/SynologyCloudSync/SynologyCloudSync.node.js'),
-);
 
 let PORT;
 
@@ -181,7 +178,7 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 	{
 		const out = await run('file.upload', {
 			resource: 'file', operation: 'upload', folderPath: '/photo/uploads',
-			binaryPropertyName: 'data', fileName: '', options: {},
+			binaryPropertyName: 'data', options: { fileName: '' },
 		}, [{
 			json: {},
 			binary: { data: { data: Buffer.from('PDFDATA').toString('base64'), fileName: 'report é.pdf', mimeType: 'application/pdf' } },
@@ -254,7 +251,7 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 	{
 		const out = await run('file.upload (custom headers)', {
 			resource: 'file', operation: 'upload', folderPath: '/photo/uploads',
-			binaryPropertyName: 'data', fileName: '', options: {},
+			binaryPropertyName: 'data', options: { fileName: '' },
 		}, [{
 			json: {},
 			binary: { data: { data: Buffer.from('PDFDATA').toString('base64'), fileName: 'report é.pdf', mimeType: 'application/pdf' } },
@@ -429,7 +426,7 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 	// ---- Cloud Sync scenarios ----
 	const runCloudSync = async (label, params, items = [{ json: {} }]) => {
 		console.log(`\n== cloudsync: ${label}`);
-		const node = new SynologyCloudSync();
+		const node = new SynologyFileStation();
 		const ctx = makeContext(params, items);
 		const [out] = await node.execute.call(ctx);
 		return out;
@@ -438,7 +435,7 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 	// 25. connection.getAll
 	{
 		const out = await runCloudSync('connection.getAll', {
-			resource: 'connection', operation: 'getAll', options: {},
+			resource: 'cloudSyncConnection', operation: 'getAll', options: {},
 		});
 		assert(out.length === 2, 'two connections listed');
 		assert(out[1].json.status === 'syncing', 'sync status surfaced');
@@ -447,7 +444,7 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 	// 26. connection.get merges settings and information
 	{
 		const out = await runCloudSync('connection.get', {
-			resource: 'connection', operation: 'get', connectionId: 5,
+			resource: 'cloudSyncConnection', operation: 'get', connectionId: 5,
 		});
 		assert(out[0].json.settings.task_name === 'GDrive', 'settings returned');
 		assert(out[0].json.information.quota_used === 123, 'information returned');
@@ -456,7 +453,7 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 	// 27. connection.pause (single, bare integer id)
 	{
 		const out = await runCloudSync('connection.pause', {
-			resource: 'connection', operation: 'pause', allConnections: false, connectionId: 5,
+			resource: 'cloudSyncConnection', operation: 'pause', allConnections: false, connectionId: 5,
 		});
 		assert(out[0].json.success === true && out[0].json.connectionId === 5, 'pause single');
 	}
@@ -464,7 +461,7 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 	// 28. connection.resume (all connections, no id sent)
 	{
 		const out = await runCloudSync('connection.resume all', {
-			resource: 'connection', operation: 'resume', allConnections: true,
+			resource: 'cloudSyncConnection', operation: 'resume', allConnections: true,
 		});
 		assert(out[0].json.all === true, 'resume all');
 	}
@@ -472,7 +469,7 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 	// 29. connection.getLogs returnAll paginates (mock caps pages at 2 entries)
 	{
 		const out = await runCloudSync('connection.getLogs', {
-			resource: 'connection', operation: 'getLogs', connectionId: 5, returnAll: true, filters: {},
+			resource: 'cloudSyncConnection', operation: 'getLogs', connectionId: 5, returnAll: true, filters: {},
 		});
 		assert(out.length === 3, 'all log pages collected');
 		assert(out[2].json.file_name === 'c.jpg', 'pages in order');
@@ -481,7 +478,7 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 	// 30. task.getAll
 	{
 		const out = await runCloudSync('task.getAll', {
-			resource: 'task', operation: 'getAll', connectionId: 5,
+			resource: 'cloudSyncTask', operation: 'getAll', connectionId: 5,
 		});
 		assert(out.length === 1 && out[0].json.sess_id === 11, 'sync tasks listed');
 	}
@@ -489,7 +486,7 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 	// 31. report.getConfig
 	{
 		const out = await runCloudSync('report.getConfig', {
-			resource: 'report', operation: 'getConfig',
+			resource: 'cloudSyncReport', operation: 'getConfig',
 		});
 		assert(out[0].json.admin_mode === 'enable', 'package config returned');
 	}
@@ -497,7 +494,7 @@ async function run(label, params, items = [{ json: {} }], credExtra = {}) {
 	// 32. task.delete: output follows the n8n delete convention
 	{
 		const out = await runCloudSync('task.delete', {
-			resource: 'task', operation: 'delete', connectionId: 5, sessionId: 11,
+			resource: 'cloudSyncTask', operation: 'delete', connectionId: 5, sessionId: 11,
 		});
 		assert(out[0].json.deleted === true && out[0].json.sessionId === 11, 'task delete carries deleted: true');
 	}

@@ -12,6 +12,19 @@ import {
 	backgroundTaskFields,
 	backgroundTaskOperations,
 } from './descriptions/BackgroundTaskDescription';
+import {
+	cloudSyncConnectionFields,
+	cloudSyncConnectionOperations,
+} from './descriptions/CloudSyncConnectionDescription';
+import {
+	cloudSyncReportFields,
+	cloudSyncReportOperations,
+} from './descriptions/CloudSyncReportDescription';
+import {
+	cloudSyncTaskFields,
+	cloudSyncTaskOperations,
+} from './descriptions/CloudSyncTaskDescription';
+import { CLOUD_SYNC_RESOURCES, executeCloudSync } from './CloudSync';
 import { favoriteFields, favoriteOperations } from './descriptions/FavoriteDescription';
 import { fileFields, fileOperations } from './descriptions/FileDescription';
 import { folderFields, folderOperations } from './descriptions/FolderDescription';
@@ -108,7 +121,8 @@ export class SynologyFileStation implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Manage files on a Synology NAS through the DSM File Station API',
+		description:
+			'Manage files on a Synology NAS through the DSM File Station API, and its Cloud Sync connections',
 		defaults: {
 			name: 'Synology File Station',
 		},
@@ -117,15 +131,11 @@ export class SynologyFileStation implements INodeType {
 		usableAsTool: true,
 		builderHint: {
 			searchHint:
-				'Manages files on a Synology NAS through the DSM File Station API: upload, download, copy, move, rename, delete, search, share links, archives and checksums. Paths start with a shared folder name, e.g. /photo/report.pdf. Folder > List Shares lists the shared folders.',
+				'Manages files on a Synology NAS through the DSM File Station API: upload, download, copy, move, rename, delete, search, share links, archives and checksums. Paths start with a shared folder name, e.g. /photo/report.pdf. Folder > List Shares lists the shared folders. The Cloud Sync resources list, pause, resume and monitor the Cloud Sync connections of the NAS (Google Drive, Dropbox, OneDrive, S3…); they need the Cloud Sync package.',
 			relatedNodes: [
 				{
 					nodeType: 'n8n-nodes-synology-filestation.synologyFileStationTrigger',
 					relationHint: 'Starts a workflow when files are created or updated in a NAS folder',
-				},
-				{
-					nodeType: 'n8n-nodes-synology-filestation.synologyCloudSync',
-					relationHint: 'Pauses, resumes or monitors the Cloud Sync connections of the same NAS',
 				},
 			],
 		},
@@ -152,6 +162,22 @@ export class SynologyFileStation implements INodeType {
 						value: 'backgroundTask',
 						description:
 							'Track the long-running copy/move/delete/compress/extract tasks of the NAS',
+					},
+					{
+						name: 'Cloud Sync Connection',
+						value: 'cloudSyncConnection',
+						description:
+							'Cloud provider connections of the Cloud Sync package: list them with their sync status, pause, resume, read their logs',
+					},
+					{
+						name: 'Cloud Sync Report',
+						value: 'cloudSyncReport',
+						description: 'Cloud Sync package configuration and recently synchronized files',
+					},
+					{
+						name: 'Cloud Sync Task',
+						value: 'cloudSyncTask',
+						description: 'Folder pairs synchronized by a Cloud Sync connection',
 					},
 					{
 						name: 'Favorite',
@@ -191,6 +217,12 @@ export class SynologyFileStation implements INodeType {
 			...archiveFields,
 			...backgroundTaskOperations,
 			...backgroundTaskFields,
+			...cloudSyncConnectionOperations,
+			...cloudSyncConnectionFields,
+			...cloudSyncReportOperations,
+			...cloudSyncReportFields,
+			...cloudSyncTaskOperations,
+			...cloudSyncTaskFields,
 			...favoriteOperations,
 			...favoriteFields,
 			...fileOperations,
@@ -209,8 +241,8 @@ export class SynologyFileStation implements INodeType {
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
 		const returnData: INodeExecutionData[] = [];
-		const resource = this.getNodeParameter('resource', 0);
-		const operation = this.getNodeParameter('operation', 0);
+		const resource = this.getNodeParameter('resource', 0) as string;
+		const operation = this.getNodeParameter('operation', 0) as string;
 
 		// Read a path parameter with cleanup of the most common paste mistakes
 		const getPath = (parameterName: string, itemIndex: number): string =>
@@ -228,7 +260,9 @@ export class SynologyFileStation implements INodeType {
 				try {
 					let responseData: IDataObject | IDataObject[] | undefined;
 
-					if (resource === 'file') {
+					if (CLOUD_SYNC_RESOURCES.includes(resource)) {
+						responseData = await executeCloudSync.call(this, session, resource, operation, i);
+					} else if (resource === 'file') {
 						if (operation === 'copy' || operation === 'move') {
 							const path = getPath('path', i);
 							const destinationFolderPath = getPath('destinationFolderPath', i);
@@ -387,7 +421,7 @@ export class SynologyFileStation implements INodeType {
 							const binaryData = this.helpers.assertBinaryData(i, binaryPropertyName);
 							const buffer = await this.helpers.getBinaryDataBuffer(i, binaryPropertyName);
 							const name =
-								(this.getNodeParameter('fileName', i, '') as string) ||
+								(options.fileName as string) ||
 								binaryData.fileName ||
 								'unnamed';
 							const params: IDataObject = {
@@ -955,7 +989,8 @@ export class SynologyFileStation implements INodeType {
 						}
 					} else if (resource === 'backgroundTask') {
 						if (operation === 'clearFinished') {
-							const taskIds = this.getNodeParameter('taskIds', i, '') as string;
+							const options = this.getNodeParameter('options', i, {}) as IDataObject;
+							const taskIds = (options.taskIds as string) ?? '';
 							const params: IDataObject = {};
 							const ids = taskIds
 								.split(',')
