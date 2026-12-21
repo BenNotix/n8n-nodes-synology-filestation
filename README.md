@@ -32,13 +32,13 @@ Then restart n8n.
 
 Create a **Synology API** credential with:
 
-| Field | Description |
-| --- | --- |
-| **Base URL** | Address of your DSM, including protocol and port, e.g. `https://nas.example.com:5001` or `http://192.168.1.10:5000`. QuickConnect URLs are not supported; use a direct IP, a local hostname or a DDNS address. |
-| **Username** | DSM account to log in with. |
-| **Password** | Password of the account. |
-| **Ignore SSL Issues (Insecure)** | Enable if your DSM uses its default self-signed certificate. |
-| **Custom Headers** | Optional headers sent with every request, e.g. the `CF-Access-Client-Id` / `CF-Access-Client-Secret` service-token headers when DSM sits behind Cloudflare Access. |
+| Field                            | Description                                                                                                                                                                                                    |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Base URL**                     | Address of your DSM, including protocol and port, e.g. `https://nas.example.com:5001` or `http://192.168.1.10:5000`. QuickConnect URLs are not supported; use a direct IP, a local hostname or a DDNS address. |
+| **Username**                     | DSM account to log in with.                                                                                                                                                                                    |
+| **Password**                     | Password of the account.                                                                                                                                                                                       |
+| **Ignore SSL Issues (Insecure)** | Enable if your DSM uses its default self-signed certificate.                                                                                                                                                   |
+| **Custom Headers**               | Optional headers sent with every request, e.g. the `CF-Access-Client-Id` / `CF-Access-Client-Secret` service-token headers when DSM sits behind Cloudflare Access.                                             |
 
 Recommendations:
 
@@ -59,86 +59,86 @@ QuickConnect cannot be used: it is a relay, not a direct HTTP endpoint.
 
 ## Operations
 
-All paths start with a **shared folder as shown in DSM**, e.g. `/photo/vacation/img_001.jpg`. Use *Folder → List Shares* to discover the available roots. Mount paths from your computer (macOS `/Volumes/…`, Windows `\\NAS\…`) and internal volume paths (`/volume1/…`) are **not** File Station paths; the node rejects or flags them with an explicit message. Wrapping quotes and a missing leading slash are fixed automatically.
+All paths start with a **shared folder as shown in DSM**, e.g. `/photo/vacation/img_001.jpg`. Use _Folder → List Shares_ to discover the available roots. Mount paths from your computer (macOS `/Volumes/…`, Windows `\\NAS\…`) and internal volume paths (`/volume1/…`) are **not** File Station paths; the node rejects or flags them with an explicit message. Wrapping quotes and a missing leading slash are fixed automatically.
 
 ### File
 
-| Operation | Description |
-| --- | --- |
-| Copy / Move | Copy or move a file/folder to another folder (`SYNO.FileStation.CopyMove`), with overwrite/skip behavior and completion polling |
-| Delete | Delete a file/folder (`SYNO.FileStation.Delete`), recursive by default. Returns `deleted: true` |
-| Download | Download a file as binary data (a folder is delivered as a ZIP archive) |
-| Exists | Check whether a file or folder exists. Returns `exists: true/false` |
-| Get | Get file/folder information (size, times, owner, permissions, real path…) |
-| Rename | Rename a file/folder |
-| Upload | Upload binary data into a folder (`SYNO.FileStation.Upload`, multipart), with parent-folder creation and overwrite/skip behavior |
+| Operation   | Description                                                                                                                      |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Copy / Move | Copy or move a file/folder to another folder (`SYNO.FileStation.CopyMove`), with overwrite/skip behavior and completion polling  |
+| Delete      | Delete a file/folder (`SYNO.FileStation.Delete`), recursive by default. Returns `deleted: true`                                  |
+| Download    | Download a file as binary data (a folder is delivered as a ZIP archive)                                                          |
+| Exists      | Check whether a file or folder exists. Returns `exists: true/false`                                                              |
+| Get         | Get file/folder information (size, times, owner, permissions, real path…)                                                        |
+| Rename      | Rename a file/folder                                                                                                             |
+| Upload      | Upload binary data into a folder (`SYNO.FileStation.Upload`, multipart), with parent-folder creation and overwrite/skip behavior |
 
 ### Folder
 
-| Operation | Description |
-| --- | --- |
-| Create | Create a folder (optionally with its missing parents) |
-| Delete | Delete a folder and its contents |
-| Get Many | List the files/folders inside a folder, with glob pattern, type filter, sorting and extra fields |
+| Operation         | Description                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| Create            | Create a folder (optionally with its missing parents)                                                        |
+| Delete            | Delete a folder and its contents                                                                             |
+| Get Many          | List the files/folders inside a folder, with glob pattern, type filter, sorting and extra fields             |
 | List Mount Points | List the folders where a remote CIFS/NFS share or an ISO image is mounted (`SYNO.FileStation.VirtualFolder`) |
-| List Shares | List the shared folders visible to the account, with volume/permission info |
+| List Shares       | List the shared folders visible to the account, with volume/permission info                                  |
 
 ### Share Link
 
-| Operation | Description |
-| --- | --- |
-| Create | Create a public share link (optional password, availability and expiration dates) |
-| Get / Get Many | Read one or all share links |
-| Update | Change/remove the password or the dates of a link |
-| Delete | Delete a share link |
-| Clear Invalid | Remove all expired and broken links |
+| Operation      | Description                                                                       |
+| -------------- | --------------------------------------------------------------------------------- |
+| Create         | Create a public share link (optional password, availability and expiration dates) |
+| Get / Get Many | Read one or all share links                                                       |
+| Update         | Change/remove the password or the dates of a link                                 |
+| Delete         | Delete a share link                                                               |
+| Clear Invalid  | Remove all expired and broken links                                               |
 
 ### Search
 
-| Operation | Description |
-| --- | --- |
-| Find | Server-side search (`SYNO.FileStation.Search`): starts the task, polls until it finishes, collects the results and cleans the temporary database on the NAS. Filters: glob pattern, extension, type, size range, modified/created/accessed date ranges, owner, group. |
+| Operation | Description                                                                                                                                                                                                                                                           |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Find      | Server-side search (`SYNO.FileStation.Search`): starts the task, polls until it finishes, collects the results and cleans the temporary database on the NAS. Filters: glob pattern, extension, type, size range, modified/created/accessed date ranges, owner, group. |
 
 ### Archive
 
-| Operation | Description |
-| --- | --- |
-| Compress | Compress a file/folder into a ZIP or 7z archive (level, mode, password) |
-| Extract | Extract an archive (zip, gz, tar, tgz, tbz, bz2, rar, 7z, iso) into a folder, with an optional file name encoding for archives made on another system |
+| Operation     | Description                                                                                                                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compress      | Compress a file/folder into a ZIP or 7z archive (level, mode, password)                                                                                                 |
+| Extract       | Extract an archive (zip, gz, tar, tgz, tbz, bz2, rar, 7z, iso) into a folder, with an optional file name encoding for archives made on another system                   |
 | List Contents | List the files contained in an archive without extracting it. Set **Folder Item ID** to list one folder of the archive, and **File Name Encoding** to fix garbled names |
 
 ### Utility
 
-| Operation | Description |
-| --- | --- |
+| Operation        | Description                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
 | Check Permission | Check whether the account could write a given file into a folder. Returns `writable: true/false` |
-| Get Folder Size | Compute the accumulated size / file count of a folder |
-| Get Info | File Station information (hostname, capabilities). Useful as a connection test |
-| Get MD5 | Compute the MD5 checksum of a file on the NAS |
-| Get Thumbnail | Get the image/video thumbnail of a file as binary data |
+| Get Folder Size  | Compute the accumulated size / file count of a folder                                            |
+| Get Info         | File Station information (hostname, capabilities). Useful as a connection test                   |
+| Get MD5          | Compute the MD5 checksum of a file on the NAS                                                    |
+| Get Thumbnail    | Get the image/video thumbnail of a file as binary data                                           |
 
 ### Favorite
 
-| Operation | Description |
-| --- | --- |
-| Add / Update / Delete | Manage the account's favorite folders |
-| Get Many | List favorites (valid/broken filter) |
-| Clear Broken | Remove favorites whose target no longer exists |
+| Operation             | Description                                    |
+| --------------------- | ---------------------------------------------- |
+| Add / Update / Delete | Manage the account's favorite folders          |
+| Get Many              | List favorites (valid/broken filter)           |
+| Clear Broken          | Remove favorites whose target no longer exists |
 
 ### Background Task
 
-| Operation | Description |
-| --- | --- |
-| Get Many | List the copy/move/delete/compress/extract tasks running on the NAS and their progress. Useful with the "Wait for Completion: off" mode of the long-running operations |
-| Clear Finished | Remove finished tasks from the list |
+| Operation      | Description                                                                                                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Get Many       | List the copy/move/delete/compress/extract tasks running on the NAS and their progress. Useful with the "Wait for Completion: off" mode of the long-running operations |
+| Clear Finished | Remove finished tasks from the list                                                                                                                                    |
 
 ## Trigger
 
 The **Synology File Station Trigger** node starts a workflow when files change on the NAS:
 
 - **Events**: File Created, File Updated, File Created or Updated.
-- **Watches a folder** (subfolders optional), with pattern, extension and file-type filters.
-- **Polling-based**: the File Station API has no webhooks. On each poll the node runs server-side searches (`SYNO.FileStation.Search`) filtered by creation/modification time. The cursor uses **NAS-side timestamps** (with the NAS's own clock as reference), re-scans a 5-minute overlap window to absorb slow recursive scans and clock drift, and deduplicates per path, so events are neither missed nor fired twice. "Created or updated" combines a crtime and an mtime search, catching files copied in with a preserved (old) modification time. Configure the frequency with the standard *Poll Times* parameter.
+- **Watches a folder**, with subfolders by default. **Options** sets the pattern, extension and file-type filters, and **Watch Subfolders** (on nodes added before 1.4.2, Watch Subfolders stays at the top level).
+- **Polling-based**: the File Station API has no webhooks. On each poll the node runs server-side searches (`SYNO.FileStation.Search`) filtered by creation/modification time. The cursor uses **NAS-side timestamps** (with the NAS's own clock as reference), re-scans a 5-minute overlap window to absorb slow recursive scans and clock drift, and deduplicates per path, so events are neither missed nor fired twice. "Created or updated" combines a crtime and an mtime search, catching files copied in with a preserved (old) modification time. Configure the frequency with the standard _Poll Times_ parameter.
 - On the first poll after activation nothing is emitted. The node starts watching from that moment.
 - The trigger emits file metadata; chain **File → Download** to fetch the content.
 
@@ -146,11 +146,11 @@ The **Synology File Station Trigger** node starts a workflow when files change o
 
 Three resources of the **Synology File Station** node monitor and control the [Cloud Sync](https://www.synology.com/en-global/dsm/feature/cloud_sync) package (Google Drive, Dropbox, OneDrive, S3 and 20+ other providers) with the same credential:
 
-| Resource | Operations |
-| --- | --- |
+| Resource              | Operations                                                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Cloud Sync Connection | Get Many (connections with sync status and pending-file counts), Get (settings + cloud info), Pause / Resume (one or all connections), Get Logs (filterable sync history), Delete (unlink) |
-| Cloud Sync Task | Get Many (the folder pairs of a connection and their status), Delete |
-| Cloud Sync Report | Get Configuration, Get Recently Changed (last synchronized files) |
+| Cloud Sync Task       | Get Many (the folder pairs of a connection and their status), Delete                                                                                                                       |
+| Cloud Sync Report     | Get Configuration, Get Recently Changed (last synchronized files)                                                                                                                          |
 
 Before version 1.4.1 these operations were in a separate **Synology Cloud Sync** node. Workflows that use it must replace it with the Synology File Station node and the matching Cloud Sync resource.
 
@@ -176,7 +176,7 @@ Copy, Move, Delete, Compress and Extract are **non-blocking** on the NAS (`start
 
 ## Usage examples
 
-- **Watch a folder**: Synology File Station Trigger (*File Created*) on `/photo/uploads` → `File: Download` → process each new file.
+- **Watch a folder**: Synology File Station Trigger (_File Created_) on `/photo/uploads` → `File: Download` → process each new file.
 - **Back up generated reports**: previous node outputs binary → `File: Upload` to `/backup/reports` with Create Parent Folders.
 - **Share a file with a client**: `File: Upload` → `Share Link: Create` with password + expiration → send the returned `url` by e-mail.
 - **Clean up old archives**: `Search: Find` in `/download` with Modified Before + extension `zip` → `File: Delete`.

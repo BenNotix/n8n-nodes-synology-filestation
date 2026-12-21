@@ -102,7 +102,8 @@ export class SynologyFileStationTrigger implements INodeType {
 		name: 'synologyFileStationTrigger',
 		icon: { light: 'file:../../icons/synology.svg', dark: 'file:../../icons/synology.dark.svg' },
 		group: ['trigger'],
-		version: 1,
+		version: [1, 1.1],
+		defaultVersion: 1.1,
 		subtitle: '={{$parameter["event"]}}',
 		description: 'Starts the workflow when files change on a Synology NAS',
 		defaults: {
@@ -169,8 +170,10 @@ export class SynologyFileStationTrigger implements INodeType {
 				displayName: 'Watch Subfolders',
 				name: 'watchSubfolders',
 				type: 'boolean',
+				required: true,
 				default: true,
 				description: 'Whether to also watch the files inside subfolders',
+				displayOptions: { show: { '@version': [1] } },
 			},
 			{
 				displayName: 'Options',
@@ -216,6 +219,14 @@ export class SynologyFileStationTrigger implements INodeType {
 						description:
 							'Case-insensitive glob pattern the file names must match. Without glob characters (* or ?) the pattern matches partially. Multiple patterns can be separated by spaces.',
 					},
+					{
+						displayName: 'Watch Subfolders',
+						name: 'watchSubfolders',
+						type: 'boolean',
+						default: true,
+						description: 'Whether to also watch the files inside subfolders',
+						displayOptions: { show: { '@version': [{ _cnd: { gte: 1.1 } }] } },
+					},
 				],
 			},
 		],
@@ -225,8 +236,12 @@ export class SynologyFileStationTrigger implements INodeType {
 		const staticData = this.getWorkflowStaticData('node') as TriggerStaticData;
 		const event = this.getNodeParameter('event') as string;
 		const folderPath = normalizeFileStationPath.call(this, this.getNodeParameter('folderPath'), 0);
-		const watchSubfolders = this.getNodeParameter('watchSubfolders', true) as boolean;
 		const options = this.getNodeParameter('options', {}) as IDataObject;
+		// Version 1.1 moved Watch Subfolders into Options; version 1 nodes keep it at the top level
+		const watchSubfolders =
+			this.getNode().typeVersion < 1.1
+				? (this.getNodeParameter('watchSubfolders', true) as boolean)
+				: ((options.watchSubfolders as boolean | undefined) ?? true);
 		const maxWaitTime = (options.maxWaitTime as number) ?? 60;
 		const isManual = this.getMode() === 'manual';
 

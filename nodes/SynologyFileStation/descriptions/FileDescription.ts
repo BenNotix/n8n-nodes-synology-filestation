@@ -284,6 +284,15 @@ export const fileFields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['file'], operation: ['upload'] } },
 	},
 	{
+		displayName: 'File Name',
+		name: 'fileName',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. report.pdf',
+		description: 'Name to store the file under. Defaults to the file name of the binary data.',
+		displayOptions: { show: { '@version': [1], resource: ['file'], operation: ['upload'] } },
+	},
+	{
 		displayName: 'Options',
 		name: 'options',
 		type: 'collection',
@@ -305,6 +314,7 @@ export const fileFields: INodeProperties[] = [
 				default: '',
 				placeholder: 'e.g. report.pdf',
 				description: 'Name to store the file under. Defaults to the file name of the binary data.',
+				displayOptions: { show: { '@version': [{ _cnd: { gte: 1.1 } }] } },
 			},
 			overwriteBehavior,
 		],

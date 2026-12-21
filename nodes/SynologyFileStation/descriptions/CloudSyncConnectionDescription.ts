@@ -86,7 +86,11 @@ export const cloudSyncConnectionFields: INodeProperties[] = [
 		default: 0,
 		description: 'ID of the cloud connection, as returned by the Get Many operation',
 		displayOptions: {
-			show: { resource: ['cloudSyncConnection'], operation: ['pause', 'resume'], allConnections: [false] },
+			show: {
+				resource: ['cloudSyncConnection'],
+				operation: ['pause', 'resume'],
+				allConnections: [false],
+			},
 		},
 	},
 
