@@ -31,12 +31,30 @@ export const backgroundTaskFields: INodeProperties[] = [
 	//       backgroundTask: clearFinished
 	// ----------------------------------------
 	{
+		displayName: 'Task IDs',
+		name: 'taskIds',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. FileStation_51D00B7912CDE0B0',
+		description:
+			'Comma-separated IDs of the finished tasks to clear. Leave empty to clear all finished tasks.',
+		displayOptions: {
+			show: { '@version': [1], resource: ['backgroundTask'], operation: ['clearFinished'] },
+		},
+	},
+	{
 		displayName: 'Options',
 		name: 'options',
 		type: 'collection',
 		placeholder: 'Add option',
 		default: {},
-		displayOptions: { show: { resource: ['backgroundTask'], operation: ['clearFinished'] } },
+		displayOptions: {
+			show: {
+				'@version': [{ _cnd: { gte: 1.1 } }],
+				resource: ['backgroundTask'],
+				operation: ['clearFinished'],
+			},
+		},
 		options: [
 			{
 				displayName: 'Task IDs',

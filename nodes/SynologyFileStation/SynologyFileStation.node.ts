@@ -119,7 +119,8 @@ export class SynologyFileStation implements INodeType {
 		name: 'synologyFileStation',
 		icon: { light: 'file:../../icons/synology.svg', dark: 'file:../../icons/synology.dark.svg' },
 		group: ['transform'],
-		version: 1,
+		version: [1, 1.1],
+		defaultVersion: 1.1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
 			'Manage files on a Synology NAS through the DSM File Station API, and its Cloud Sync connections',
@@ -243,6 +244,9 @@ export class SynologyFileStation implements INodeType {
 		const returnData: INodeExecutionData[] = [];
 		const resource = this.getNodeParameter('resource', 0) as string;
 		const operation = this.getNodeParameter('operation', 0) as string;
+		// Version 1.1 moved optional fields into Options; version 1 nodes keep
+		// reading them from the top level, where their workflows saved them
+		const isV1 = this.getNode().typeVersion < 1.1;
 
 		// Read a path parameter with cleanup of the most common paste mistakes
 		const getPath = (parameterName: string, itemIndex: number): string =>
@@ -420,10 +424,10 @@ export class SynologyFileStation implements INodeType {
 							const options = this.getNodeParameter('options', i, {}) as IDataObject;
 							const binaryData = this.helpers.assertBinaryData(i, binaryPropertyName);
 							const buffer = await this.helpers.getBinaryDataBuffer(i, binaryPropertyName);
-							const name =
-								(options.fileName as string) ||
-								binaryData.fileName ||
-								'unnamed';
+							const fileName = isV1
+								? (this.getNodeParameter('fileName', i, '') as string)
+								: (options.fileName as string);
+							const name = fileName || binaryData.fileName || 'unnamed';
 							const params: IDataObject = {
 								path: folderPath,
 								create_parents: options.createParents !== false,
@@ -989,8 +993,10 @@ export class SynologyFileStation implements INodeType {
 						}
 					} else if (resource === 'backgroundTask') {
 						if (operation === 'clearFinished') {
-							const options = this.getNodeParameter('options', i, {}) as IDataObject;
-							const taskIds = (options.taskIds as string) ?? '';
+							const taskIds = isV1
+								? (this.getNodeParameter('taskIds', i, '') as string)
+								: (((this.getNodeParameter('options', i, {}) as IDataObject).taskIds as string) ??
+									'');
 							const params: IDataObject = {};
 							const ids = taskIds
 								.split(',')

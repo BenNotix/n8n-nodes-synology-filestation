@@ -1,6 +1,6 @@
 {
 	"node": "n8n-nodes-synology-filestation.synologyFileStationTrigger",
-	"nodeVersion": "1.0",
+	"nodeVersion": "1.1",
 	"codexVersion": "1.0",
 	"categories": ["Data & Storage"],
 	"resources": {

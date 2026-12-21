@@ -2,6 +2,14 @@
 
 All notable changes to `n8n-nodes-synology-filestation` are documented in this file.
 
+## [1.4.2] - 2026-12-21
+
+### Changed
+
+- **Synology File Station Trigger**: **Watch Subfolders** moved into the **Options** collection on new trigger nodes (node version 1.1).
+- Existing nodes keep their settings. The trigger and the File Station node now have a version 1.1. Nodes added before 1.4.2 stay on version 1 and read **Watch Subfolders**, **Task IDs** (Background Task → Clear Finished) and **File Name** (File → Upload) at the top level, where their workflows saved them. This undoes the fallback to defaults that 1.4.1 introduced for **Task IDs** and **File Name**.
+- Tooling: `@n8n/node-cli` 1.6.5.
+
 ## [1.4.1] - 2026-12-10
 
 ### Changed
@@ -75,7 +83,7 @@ All notable changes to `n8n-nodes-synology-filestation` are documented in this f
 
 ### Added
 
-- **Synology File Station Trigger** node: starts workflows on *File Created*, *File Updated* or *File Created or Updated* events. Watches a folder (subfolders optional) with pattern/extension/type filters, polling through NAS-side searches. The cursor is built on NAS timestamps with the NAS's own clock as reference, an overlap window and per-path deduplication — robust to clock drift, slow recursive scans, same-second bursts and files copied in with a preserved modification time.
+- **Synology File Station Trigger** node: starts workflows on _File Created_, _File Updated_ or _File Created or Updated_ events. Watches a folder (subfolders optional) with pattern/extension/type filters, polling through NAS-side searches. The cursor is built on NAS timestamps with the NAS's own clock as reference, an overlap window and per-path deduplication — robust to clock drift, slow recursive scans, same-second bursts and files copied in with a preserved modification time.
 - **File → Exists** operation: returns `exists: true/false` (and `isdir`) instead of failing when the path is absent.
 - **AI agent support** documented: the node is exposed as an AI Agent tool (`usableAsTool`); resources now carry descriptions to help LLM tool selection. Requires `N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true` on self-hosted n8n.
 
